@@ -901,6 +901,28 @@
       to { transform: rotate(360deg); }
     }
 
+    /* --- BATCH IMAGE IMPORT DROPZONE --- */
+    .drop-zone {
+      border: 1.5px dashed var(--border-deck);
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      user-select: none;
+    }
+    .drop-zone:hover, .drop-zone.drag-active {
+      border-color: #FF5500;
+      background: rgba(255, 85, 0, 0.04);
+      transform: translateY(-1px);
+    }
+
     /* --- BOTTOM CHASSIS --- */
     .bottom-chassis {
       display: flex;
@@ -1340,7 +1362,7 @@
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
       </div>
-      <div class="bottom-brand">VolcBox <span id="plugin-version">v1.0.8</span></div>
+      <div class="bottom-brand">VolcBox <span id="plugin-version">v1.0.9</span></div>
     </footer>
   </div>
 
@@ -1452,6 +1474,14 @@
       lightness: 0,
       selection: { totalSelected: 0, textNodeCount: 0, colorLayerCount: 0 },
       hasLocalService: false,
+      importImages: {
+        files: [],
+        cols: 5,
+        xGap: 24,
+        yGap: 24,
+        stripExtension: true,
+        isImporting: false
+      },
       settings: {
         theme: 'light',
         activeProviderId: 'free-fast',
@@ -2473,6 +2503,74 @@
           </div>
 
           <div class="section-header" style="padding-top: 4px;">
+            <span class="section-title">本地图片批量导入</span>
+          </div>
+
+          <div class="setting-group" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div class="drop-zone" id="img-import-dropzone" onclick="document.getElementById('img-import-file-input').click()" ondragover="handleImportDragOver(event)" ondragleave="handleImportDragLeave(event)" ondrop="handleImportDrop(event)">
+              <input type="file" id="img-import-file-input" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display: none;" onchange="handleImportFileSelect(this.files)" />
+              <div style="font-size: 20px;">📥</div>
+              ${state.importImages.files.length > 0 ? `
+                <div style="display: flex; flex-direction: column; gap: 2px; align-items: center;">
+                  <span style="font-size: 11.5px; font-weight: 600; color: #FF5500;">已选 ${state.importImages.files.length} 张图片</span>
+                  <span style="font-size: 9.5px; color: var(--text-muted);">点击追加或重新拖拽</span>
+                </div>
+              ` : `
+                <div style="display: flex; flex-direction: column; gap: 2px; align-items: center;">
+                  <span style="font-size: 11.5px; font-weight: 600; color: var(--text-main);">点击选择或拖拽图片至此处</span>
+                  <span style="font-size: 9.5px; color: var(--text-muted);">PNG · JPG · SVG · WebP · 保留原文件名</span>
+                </div>
+              `}
+            </div>
+
+            ${state.importImages.files.length > 0 ? `
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px;">
+                <span style="font-size: 10px; color: var(--text-sub);">已选图片列表 (${state.importImages.files.length})</span>
+                <span style="font-size: 10px; color: var(--accent-red); cursor: pointer; text-decoration: underline;" onclick="clearImportFiles(event)">清空重选</span>
+              </div>
+            ` : ''}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 2px;">
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <label style="font-size: 9.5px; color: var(--text-sub);">每行数量</label>
+                <input type="number" class="input-box" min="1" max="100" value="${state.importImages.cols}" oninput="state.importImages.cols = Math.max(1, parseInt(this.value) || 1)" style="height: 26px; text-align: center; font-size: 11px; padding: 0 4px;" />
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <label style="font-size: 9.5px; color: var(--text-sub);">横向间距 (px)</label>
+                <input type="number" class="input-box" min="0" max="1000" value="${state.importImages.xGap}" oninput="state.importImages.xGap = Math.max(0, parseInt(this.value) || 0)" style="height: 26px; text-align: center; font-size: 11px; padding: 0 4px;" />
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 3px;">
+                <label style="font-size: 9.5px; color: var(--text-sub);">纵向间距 (px)</label>
+                <input type="number" class="input-box" min="0" max="1000" value="${state.importImages.yGap}" oninput="state.importImages.yGap = Math.max(0, parseInt(this.value) || 0)" style="height: 26px; text-align: center; font-size: 11px; padding: 0 4px;" />
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px dashed var(--border-deck);">
+              <div style="display: flex; flex-direction: column; gap: 1px;">
+                <span style="font-size: 11px; font-weight: 500; color: var(--text-main);">去除文件扩展名</span>
+                <span style="font-size: 9px; color: var(--text-muted);">开启如 home.svg 命名为 home</span>
+              </div>
+              ${UIComponents.Switch(state.importImages.stripExtension !== false, 'toggleStripExtension(this.checked)')}
+            </div>
+
+            <button class="btn btn-primary" id="btn-batch-import-img" style="height: 30px; font-size: 11.5px; margin-top: 2px;" onclick="executeBatchImportImages()" ${state.importImages.files.length === 0 || state.importImages.isImporting ? 'disabled' : ''}>
+              ${state.importImages.isImporting ? '<span class="spinner"></span> 正在逐个渐变载入...' : (state.importImages.files.length > 0 ? `🚀 批量导入并排列 (${state.importImages.files.length} 张)` : '请先添加图片')}
+            </button>
+
+            ${state.importImages.isImporting && state.importImages.progress ? `
+              <div style="display: flex; flex-direction: column; gap: 3px; margin-top: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-sub);">
+                  <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;">${state.importImages.progress.name || '正在处理...'}</span>
+                  <span style="font-weight: 600; color: #FF5500;">${state.importImages.progress.percent}%</span>
+                </div>
+                <div style="width: 100%; height: 4px; background: var(--bg-muted); border-radius: 2px; overflow: hidden; border: 1px solid var(--border-deck);">
+                  <div style="height: 100%; width: ${state.importImages.progress.percent}%; background: linear-gradient(90deg, #FF5500, #FF8800); border-radius: 2px; transition: width 0.15s ease;"></div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="section-header" style="padding-top: 4px;">
             <span class="section-title">快捷设计工具</span>
           </div>
 
@@ -2752,11 +2850,221 @@
       });
     });
 
-    window.addEventListener('resize', () => {
-      if (state.activeTab === 'fill' && window.updateLineNumbers) {
-        window.updateLineNumbers();
+    // Batch Image Import methods
+    window.handleImportDragOver = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const el = document.getElementById('img-import-dropzone');
+      if (el) el.classList.add('drag-active');
+    };
+
+    window.handleImportDragLeave = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const el = document.getElementById('img-import-dropzone');
+      if (el) el.classList.remove('drag-active');
+    };
+
+    window.handleImportDrop = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const el = document.getElementById('img-import-dropzone');
+      if (el) el.classList.remove('drag-active');
+      if (e.dataTransfer && e.dataTransfer.files) {
+        window.handleImportFileSelect(e.dataTransfer.files);
       }
-    });
+    };
+
+    window.handleImportFileSelect = function(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const validExtensions = ['.png', '.jpg', '.jpeg', '.webp', '.svg'];
+      const newFiles = Array.from(fileList).filter(f => {
+        const lower = f.name.toLowerCase();
+        return validExtensions.some(ext => lower.endsWith(ext)) || (f.type && f.type.startsWith('image/'));
+      });
+      if (newFiles.length === 0) {
+        alert('请选择 PNG、JPG、JPEG、WebP 或 SVG 格式的图片文件');
+        return;
+      }
+      if (!state.importImages) {
+        state.importImages = { files: [], cols: 5, xGap: 24, yGap: 24, stripExtension: true, isImporting: false };
+      }
+      state.importImages.files = [...state.importImages.files, ...newFiles];
+      render();
+    };
+
+    window.clearImportFiles = function(e) {
+      if (e) e.stopPropagation();
+      if (!state.importImages) return;
+      state.importImages.files = [];
+      const fileInput = document.getElementById('img-import-file-input');
+      if (fileInput) fileInput.value = '';
+      render();
+    };
+
+    window.toggleStripExtension = function(checked) {
+      if (!state.importImages) return;
+      state.importImages.stripExtension = checked;
+      render();
+    };
+
+    function renderSvgToPngBuffer(svgText) {
+      return new Promise((resolve, reject) => {
+        let w = 100, h = 100;
+        const wMatch = svgText.match(/<svg[^>]*\bwidth\s*=\s*["']\s*([\d.]+)(?:px)?["']/i);
+        const hMatch = svgText.match(/<svg[^>]*\bheight\s*=\s*["']\s*([\d.]+)(?:px)?["']/i);
+        const vbMatch = svgText.match(/<svg[^>]*\bviewBox\s*=\s*["']\s*([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s*["']/i);
+
+        if (wMatch && hMatch) {
+          w = parseFloat(wMatch[1]) || 100;
+          h = parseFloat(hMatch[1]) || 100;
+        } else if (vbMatch) {
+          w = parseFloat(vbMatch[3]) || 100;
+          h = parseFloat(vbMatch[4]) || 100;
+        }
+
+        let cleanSvg = svgText;
+        if (!/<svg[^>]*\bxmlns\s*=/i.test(cleanSvg)) {
+          cleanSvg = cleanSvg.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+
+        const blob = new Blob([cleanSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const naturalW = img.naturalWidth || w;
+          const naturalH = img.naturalHeight || h;
+          const canvas = document.createElement('canvas');
+          const scale = (naturalW < 256 && naturalH < 256) ? 2 : 1;
+          canvas.width = Math.round(naturalW * scale);
+          canvas.height = Math.round(naturalH * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(pngBlob => {
+            if (!pngBlob) return reject(new Error('SVG canvas toBlob failed'));
+            const reader = new FileReader();
+            reader.onload = () => {
+              resolve({
+                width: Math.round(naturalW),
+                height: Math.round(naturalH),
+                buffer: new Uint8Array(reader.result)
+              });
+            };
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(pngBlob);
+          }, 'image/png');
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('SVG Image loading failed'));
+        };
+        img.src = url;
+      });
+    }
+
+    function getImageDimensions(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const w = img.naturalWidth || 100;
+          const h = img.naturalHeight || 100;
+          URL.revokeObjectURL(url);
+          resolve({ width: w, height: h });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve({ width: 100, height: 100 });
+        };
+        img.src = url;
+      });
+    }
+
+    async function processSelectedImage(file, stripExt) {
+      let layerName = file.name;
+      if (stripExt) {
+        const lastDot = layerName.lastIndexOf('.');
+        if (lastDot > 0) {
+          layerName = layerName.substring(0, lastDot);
+        }
+      }
+
+      const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
+      if (isSvg) {
+        const text = await file.text();
+        const pngResult = await renderSvgToPngBuffer(text);
+        return {
+          name: file.name,
+          layerName: layerName,
+          width: pngResult.width,
+          height: pngResult.height,
+          bytes: pngResult.buffer
+        };
+      } else {
+        const arrayBuffer = await file.arrayBuffer();
+        const dimensions = await getImageDimensions(file);
+        return {
+          name: file.name,
+          layerName: layerName,
+          width: dimensions.width,
+          height: dimensions.height,
+          bytes: new Uint8Array(arrayBuffer)
+        };
+      }
+    }
+
+    window.executeBatchImportImages = async function() {
+      const cfg = state.importImages;
+      if (!cfg || !cfg.files || cfg.files.length === 0 || cfg.isImporting) return;
+
+      cfg.isImporting = true;
+      cfg.progress = { current: 0, total: cfg.files.length, percent: 0, name: '读取解析中...' };
+      render();
+
+      try {
+        const stripExt = cfg.stripExtension !== false;
+        const processedItems = [];
+
+        for (let i = 0; i < cfg.files.length; i++) {
+          const f = cfg.files[i];
+          try {
+            cfg.progress = { current: i + 1, total: cfg.files.length, percent: Math.round(((i + 1) / cfg.files.length) * 85), name: f.name };
+            render();
+            const item = await processSelectedImage(f, stripExt);
+            processedItems.push(item);
+          } catch (err) {
+            console.warn('Failed to process image:', f.name, err);
+          }
+        }
+
+        if (processedItems.length === 0) {
+          alert('未能成功解析所选图片');
+          cfg.isImporting = false;
+          cfg.progress = null;
+          render();
+          return;
+        }
+
+        cfg.files = [];
+        cfg.progress = { current: 0, total: processedItems.length, percent: 0, name: '准备逐个渐入...' };
+        render();
+
+        sendAction('images/batch-import', {
+          items: processedItems,
+          cols: cfg.cols || 5,
+          xGap: cfg.xGap !== undefined ? cfg.xGap : 24,
+          yGap: cfg.yGap !== undefined ? cfg.yGap : 24,
+          stripExtension: stripExt
+        });
+      } catch (err) {
+        console.error('Batch import failed:', err);
+        alert('导入发生异常: ' + err.message);
+        cfg.isImporting = false;
+        cfg.progress = null;
+        render();
+      }
+    };
 
     window.executeCollage = async function() {
       if (state.hasLocalService) {
@@ -5203,15 +5511,30 @@ Strict formatting and tag integrity rules:
         }
       },
 
+      'images/import-progress'(payload) {
+        if (!state.importImages) return;
+        state.importImages.isImporting = true;
+        state.importImages.progress = payload;
+        render();
+      },
+
       'task/completed'() {
         state.isTranslating = false;
         state.translationProgress = null;
+        if (state.importImages) {
+          state.importImages.isImporting = false;
+          state.importImages.progress = null;
+        }
         render();
       },
 
       'task/failed'() {
         state.isTranslating = false;
         state.translationProgress = null;
+        if (state.importImages) {
+          state.importImages.isImporting = false;
+          state.importImages.progress = null;
+        }
         render();
       }
     };
