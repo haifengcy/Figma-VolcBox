@@ -32,7 +32,7 @@
     <div class="container navbar-inner">
       <a href="#" class="logo-link">
         <span style="font-size: 1.35rem;">🌋</span>
-        <span>VolcBox <span class="logo-badge">v1.1.2</span></span>
+        <span>VolcBox <span class="logo-badge">v1.1.3</span></span>
       </a>
 
       <nav>
@@ -50,7 +50,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
           <span>GitHub</span>
         </a>
-        <a href="VolcBox_v1.1.2.zip" download="VolcBox_v1.1.2.zip" class="btn btn-primary" title="直接下载插件安装包">
+        <a href="VolcBox_v1.1.3.zip" download="VolcBox_v1.1.3.zip" class="btn btn-primary" title="直接下载插件安装包">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           <span>下载插件</span>
         </a>
@@ -76,9 +76,9 @@
       </p>
 
       <div class="hero-cta-group">
-        <a href="VolcBox_v1.1.2.zip" download="VolcBox_v1.1.2.zip" class="btn btn-primary btn-lg">
+        <a href="VolcBox_v1.1.3.zip" download="VolcBox_v1.1.3.zip" class="btn btn-primary btn-lg">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-          <span>下载插件安装包 (v1.1.2.zip)</span>
+          <span>下载插件安装包 (v1.1.3.zip)</span>
         </a>
         <a href="https://github.com/haifengcy/Figma-VolcBox" target="_blank" class="btn btn-secondary btn-lg">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
@@ -118,13 +118,13 @@
               <span class="mockup-led"></span>
               <span>调色</span>
             </button>
+            <button class="mockup-key" data-tab="import" onclick="setMockupTab('import')">
+              <span class="mockup-led"></span>
+              <span>导入</span>
+            </button>
             <button class="mockup-key" data-tab="tools" onclick="setMockupTab('tools')">
               <span class="mockup-led"></span>
               <span>小工具</span>
-            </button>
-            <button class="mockup-key" data-tab="settings" onclick="setMockupTab('settings')">
-              <span class="mockup-led"></span>
-              <span>设置</span>
             </button>
           </nav>
 
@@ -145,7 +145,7 @@
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
               </button>
             </div>
-            <div class="mockup-brand">VolcBox <span id="plugin-version">v1.1.2</span></div>
+            <div class="mockup-brand">VolcBox <span id="plugin-version">v1.1.3</span></div>
           </footer>
         </div>
       </div>
@@ -271,11 +271,34 @@
     <div class="container">
       <div class="section-header">
         <span class="section-tag">Version Updates</span>
-        <h2 class="section-title">📢 最近更新 · v1.1.2 版本动态</h2>
-        <p class="section-desc">解决外部表格及文本横排复制后挤在单行无法填充的痛点：外部粘贴智能识别自动换行，新增「✨ 智能分行」一键整理。</p>
+        <h2 class="section-title">📢 最近更新 · v1.1.3 版本动态</h2>
+        <p class="section-desc">解决模块固定无法定制、常用功能找寻繁琐及跨文件配置易丢失痛点：工作台模块全自选与自由排序、独立图片批量导入页签、三维配置云同步。</p>
       </div>
 
       <div class="changelog-grid">
+        <div class="changelog-card">
+          <div class="changelog-badge badge-feature">🎛️ 工作台模块自选与排序</div>
+          <h3 class="changelog-title">功能模块自由启闭与上下排序</h3>
+          <p class="changelog-desc">解决不同设计师高频功能各不相同、固定排版多余且占位的痛点。收益：在设置页「功能模块」可一键勾选/取消 6 大核心模块（翻译、填充、压缩、调色、导入、小工具）并上下移动自定义顺序，未勾选模块自动隐藏，千人千面极简工作台。</p>
+        </div>
+
+        <div class="changelog-card">
+          <div class="changelog-badge badge-feature">📥 独立「导入」一级页签</div>
+          <h3 class="changelog-title">本地图片批量导入升级为专属页签</h3>
+          <p class="changelog-desc">解决过去隐匿在二级菜单、操作层级深、铺板效率低的痛点。收益：独立一级导航，配备宽适的拖拽区、行列/间距自适应微调、智能去除文件扩展名开关与进度指示，素材批量上板快准稳。</p>
+        </div>
+
+        <div class="changelog-card">
+          <div class="changelog-badge badge-opt">☁️ 三维配置持久化方案</div>
+          <h3 class="changelog-title">文档绑定 + 账号云同步 + 配置代码</h3>
+          <p class="changelog-desc">解决团队协作或更换工作电脑后配置丢失、重复配置的痛点。收益：支持一键写入当前 Figma 文档根节点（团队共享预设）、绑定云端同步密钥无缝拉取备份、以及快速导入导出配置代码，配置永不丢失。</p>
+        </div>
+
+        <div class="changelog-card">
+          <div class="changelog-badge badge-fix">🧼 极简界面与交互优化</div>
+          <h3 class="changelog-title">设置面板精简与交互降噪</h3>
+          <p class="changelog-desc">去除去设置页多余的返回按钮，优化排序微调按钮视觉，修复用户权限安全提示。收益：设置页首屏即为模块管理，齿轮按钮支持一键切回；按钮排版规整，高频操作流畅无卡顿。</p>
+        </div>
         <div class="changelog-card">
           <div class="changelog-badge badge-feature">✨ 外部粘贴智能识别</div>
           <h3 class="changelog-title">外部粘贴智能识别自动换行</h3>
@@ -408,7 +431,7 @@
         <div class="step-card">
           <div class="step-num">01</div>
           <h3 class="step-title">下载插件安装包</h3>
-          <p class="step-text">直接点击上方「下载插件」获取 `VolcBox_v1.1.2.zip`，并解压到本地任意目录。</p>
+          <p class="step-text">直接点击上方「下载插件」获取 `VolcBox_v1.1.3.zip`，并解压到本地任意目录。</p>
         </div>
 
         <div class="step-card">
@@ -492,7 +515,7 @@
           <div class="footer-col">
             <h4>开源与资源</h4>
             <ul>
-              <li><a href="VolcBox_v1.1.2.zip" download="VolcBox_v1.1.2.zip">下载插件 (.zip)</a></li>
+              <li><a href="VolcBox_v1.1.3.zip" download="VolcBox_v1.1.3.zip">下载插件 (.zip)</a></li>
               <li><a href="https://github.com/haifengcy/Figma-VolcBox" target="_blank">GitHub 仓库</a></li>
               <li><a href="https://github.com/haifengcy/Figma-VolcBox/issues" target="_blank">提交反馈 / Issue</a></li>
             </ul>
