@@ -21,9 +21,11 @@ const CONFIG = {
 };
 
 const DEFAULT_SETTINGS = {
-  version: 1,
+  version: 2,
   enabledModules: ['translate', 'fill', 'compress', 'color', 'import', 'tools'],
   moduleOrder: ['translate', 'fill', 'compress', 'color', 'import', 'tools'],
+  v2ModuleOrder: ['translate', 'fill', 'layers', 'compress', 'slice', 'collage', 'color', 'import', 'lineheight', 'crop'],
+  v2HiddenModules: [],
   docSyncEnabled: false,
   activeProviderId: 'free-fast',
   selectedLlmChannel: 'free-fast',
@@ -45,8 +47,11 @@ const DEFAULT_SETTINGS = {
     pinnedLanguageCodes: ['en', 'zh-CN', 'ja', 'ko'],
     targetLanguage: 'en',
     translateMode: 'text',
+    scenario: 'auto',
     protectText: true,
     preserveRichText: true,
+    smartCasing: true,
+    simplifyText: true,
     recentLanguageCodes: [],
     profiles: [
       {
@@ -60,6 +65,26 @@ const DEFAULT_SETTINGS = {
     ],
     activeProfileId: 'default-profile-1',
     style: 'balanced',
+  },
+  layers: {
+    sortBasis: 'canvas',
+    subTab: 'rule',
+    match: '',
+    renameTo: '',
+    startNum: 1,
+    listText: '',
+    i18nPreset: '{locale}',
+    i18nCustomPattern: '{name}_{locale}',
+  },
+  collage: {
+    columns: 'auto',
+    withTitles: true,
+  },
+  importCfg: {
+    cols: 5,
+    xGap: 24,
+    yGap: 24,
+    stripExtension: true,
   },
   fill: {
     fillLines: ['张伟', '王芳', '李娜', '刘洋', '陈杰', '杨敏', '赵敏', '周强'],
@@ -121,7 +146,7 @@ const DEFAULT_SETTINGS = {
     enabled: true,
     lastSyncTime: null,
   },
-  theme: 'light',
+  theme: 'dark',
 };
 
 const DEFAULT_STYLE_LIBRARY = {
@@ -616,6 +641,7 @@ const SelectionEngine = {
       selectionEpoch: currentColorVersion,
       hasTranslateUndo: NodeHistoryManager.hasUndo('translate'),
       hasFillUndo: NodeHistoryManager.hasUndo('fill'),
+      hasLayersUndo: NodeHistoryManager.hasUndo('layers'),
       hasSchemeUndo: (typeof schemeUndoStack !== 'undefined' && schemeUndoStack.length > 0),
       nodeIds: selection.map((n) => n.id),
     };
@@ -2827,42 +2853,54 @@ const LayerOrganizerEngine = {
     return this.isAutoLayoutContainer(parent) && Boolean(child && 'layoutPositioning' in child && child.layoutPositioning === 'ABSOLUTE');
   },
 
-  // Compute child's visual top-to-bottom rank (0 = top of Figma Layers Panel) within its immediate parent
-  getLayersPanelRankInParent(parent, child) {
-    if (!parent || !('children' in parent) || !Array.isArray(parent.children)) return 0;
-    const idx = parent.children.indexOf(child);
-    if (idx < 0) return 0;
-    const total = parent.children.length;
-    if (this.isAutoLayoutContainer(parent)) {
-      if (this.isAbsoluteChildInAutoLayout(parent, child)) {
-        // Absolute children sit at the top of an Auto Layout frame in reverse z-order
-        return -1000000 + (total - 1 - idx);
+  // Compute child's visual top-to-bottom rank (0 = top of Figma Layers Panel) using a cached per-parent index map (O(1) lookup, avoids O(M^2) parent.children proxy copies!)
+  getLayersPanelRankInParent(parent, child, parentCache) {
+    if (!parent || !child) return 0;
+    const pid = parent.id;
+    let entry = parentCache ? parentCache.get(pid) : null;
+    if (!entry) {
+      const children = ('children' in parent && Array.isArray(parent.children)) ? parent.children : [];
+      const indexById = new Map();
+      for (let i = 0; i < children.length; i++) {
+        indexById.set(children[i].id, i);
       }
-      // Flow children in Auto Layout display top-to-bottom as 0 -> total - 1
+      entry = {
+        total: children.length,
+        isAuto: this.isAutoLayoutContainer(parent),
+        indexById
+      };
+      if (parentCache) parentCache.set(pid, entry);
+    }
+    const idx = entry.indexById.get(child.id);
+    if (idx === undefined) return 0;
+    if (entry.isAuto) {
+      if ('layoutPositioning' in child && child.layoutPositioning === 'ABSOLUTE') {
+        return -1000000 + (entry.total - 1 - idx);
+      }
       return idx;
     }
-    // Standard containers (PAGE, SECTION, GROUP, non-Auto-Layout FRAME) display top-to-bottom as total - 1 -> 0
-    return total - 1 - idx;
+    return entry.total - 1 - idx;
   },
 
-  getAncestorRankPath(node) {
+  getAncestorRankPath(node, parentCache) {
     const ranks = [];
     let cur = node;
     while (cur && cur.parent && cur.type !== 'PAGE' && cur.type !== 'DOCUMENT') {
-      ranks.push(this.getLayersPanelRankInParent(cur.parent, cur));
+      ranks.push(this.getLayersPanelRankInParent(cur.parent, cur, parentCache));
       cur = cur.parent;
     }
     ranks.reverse();
     return ranks;
   },
 
-  // Sort arbitrary nodes into exact top-to-bottom Figma Layers Panel order
-  sortByLayersPanelOrder(nodes) {
+  // Sort arbitrary nodes into exact top-to-bottom Figma Layers Panel order (O(M + K log K), 1 parent.children read per parent)
+  sortByLayersPanelOrder(nodes, sharedParentCache = null) {
     if (!nodes || nodes.length <= 1) return nodes ? [...nodes] : [];
+    const parentCache = sharedParentCache || new Map();
     const decorated = nodes.map((node, origIdx) => ({
       node,
       origIdx,
-      path: this.getAncestorRankPath(node)
+      path: this.getAncestorRankPath(node, parentCache)
     }));
     decorated.sort((a, b) => {
       const len = Math.min(a.path.length, b.path.length);
@@ -2875,33 +2913,34 @@ const LayerOrganizerEngine = {
     return decorated.map(d => d.node);
   },
 
-  getVisualBounds(node) {
-    const bb = node.absoluteBoundingBox;
-    if (bb && typeof bb.x === 'number' && typeof bb.y === 'number') {
-      return {
-        x: bb.x,
-        y: bb.y,
-        w: Math.max(1, bb.width || node.width || 1),
-        h: Math.max(1, bb.height || node.height || 1)
-      };
+  // Fast O(1) visual bounds: NEVER calls node.absoluteBoundingBox (which forces full C++ subtree render-bounds compute on heavy artboards!)
+  getVisualBounds(node, sameParent = false) {
+    const w = Math.max(1, typeof node.width === 'number' ? node.width : 1);
+    const h = Math.max(1, typeof node.height === 'number' ? node.height : 1);
+    if (sameParent && typeof node.x === 'number' && typeof node.y === 'number') {
+      return { x: node.x, y: node.y, w, h };
     }
     const t = node.absoluteTransform;
-    const x = (Array.isArray(t) && t[0] && typeof t[0][2] === 'number') ? t[0][2] : (node.x || 0);
-    const y = (Array.isArray(t) && t[1] && typeof t[1][2] === 'number') ? t[1][2] : (node.y || 0);
+    if (Array.isArray(t) && t[0] && t[1] && typeof t[0][2] === 'number' && typeof t[1][2] === 'number') {
+      return { x: t[0][2], y: t[1][2], w, h };
+    }
     return {
-      x,
-      y,
-      w: Math.max(1, node.width || 1),
-      h: Math.max(1, node.height || 1)
+      x: typeof node.x === 'number' ? node.x : 0,
+      y: typeof node.y === 'number' ? node.y : 0,
+      w,
+      h
     };
   },
 
-  // Sort sibling nodes by 2D Canvas reading order (Top-to-Bottom rows, Left-to-Right columns)
-  sortGroupByCanvasReadingOrder(nodes) {
+  // Sort nodes by 2D Canvas reading order (Top-to-Bottom rows, Left-to-Right columns)
+  sortGroupByCanvasReadingOrder(nodes, opts = {}) {
     if (!nodes || nodes.length <= 1) return nodes ? [...nodes] : [];
-    const panelOrdered = this.sortByLayersPanelOrder(nodes);
+    const sameParent = Boolean(opts.sameParent);
+    const panelOrdered = opts.alreadyPanelOrdered
+      ? nodes
+      : this.sortByLayersPanelOrder(nodes, opts.parentCache || null);
     const items = panelOrdered.map((node, panelIdx) => {
-      const b = this.getVisualBounds(node);
+      const b = this.getVisualBounds(node, sameParent);
       return {
         node,
         panelIdx,
@@ -2917,15 +2956,18 @@ const LayerOrganizerEngine = {
     // Provisional sort by vertical center, then X
     items.sort((a, b) => (a.cy - b.cy) || (a.x - b.x) || (a.panelIdx - b.panelIdx));
 
-    // Row-band clustering (handles slight Y offsets without hardcoded pixel floors that break small icons/rows)
+    // Row-band clustering (handles slight Y offsets cleanly across both small icons and tall banners)
     const rows = [];
     for (const it of items) {
       let bestRow = null;
-      for (const row of rows) {
+      // Since items are sorted by cy ascending, check from the last few rows first (O(1) amortized!)
+      for (let r = rows.length - 1; r >= 0; r--) {
+        const row = rows[r];
         const avgCy = row.sumCy / row.items.length;
         const avgH = Math.max(1, row.sumH / row.items.length);
         const rowTop = avgCy - avgH / 2;
         const rowBot = avgCy + avgH / 2;
+        if (it.y > rowBot + Math.max(avgH, it.h)) break;
         const overlap = Math.min(rowBot, it.bottom) - Math.max(rowTop, it.y);
         const minH = Math.min(avgH, it.h);
         if (overlap >= minH * 0.38 || Math.abs(it.cy - avgCy) <= minH * 0.42) {
@@ -2958,9 +3000,11 @@ const LayerOrganizerEngine = {
     return result;
   },
 
-  sortGroupByLayerName(nodes) {
+  sortGroupByLayerName(nodes, opts = {}) {
     if (!nodes || nodes.length <= 1) return nodes ? [...nodes] : [];
-    const panelOrdered = this.sortByLayersPanelOrder(nodes);
+    const panelOrdered = opts.alreadyPanelOrdered
+      ? nodes
+      : this.sortByLayersPanelOrder(nodes, opts.parentCache || null);
     const wrapped = panelOrdered.map((node, idx) => ({ node, idx }));
     wrapped.sort((a, b) => {
       const cmp = this.naturalCompare(a.node.name || '', b.node.name || '');
@@ -2971,6 +3015,7 @@ const LayerOrganizerEngine = {
 
   canReorderParent(parent) {
     if (!parent || typeof parent.insertChild !== 'function' || !('children' in parent)) return false;
+    if (parent.type === 'BOOLEAN_OPERATION') return false;
     let p = parent;
     while (p) {
       if (p.type === 'INSTANCE') return false;
@@ -2979,63 +3024,117 @@ const LayerOrganizerEngine = {
     return true;
   },
 
-  // Place orderedTopToBottom ([TopOfPanel ... BottomOfPanel]) into the exact sibling slots of parent
-  applyTopToBottomOrderInParent(parent, targetNodes, orderedTopToBottom) {
+  // Place orderedTopToBottom ([TopOfPanel ... BottomOfPanel]) into parent with:
+  // - Exactly 1 read of parent.children (eliminates O(M^2) WASM bridge copies)
+  // - ZERO unselected siblings ever touched (eliminates 500+ unselected artboard reparent storms)
+  // - Strict backward-only insertChild moves + prefix/suffix trimming + chunked yielding for mega-selections
+  async applyTopToBottomOrderInParent(parent, targetNodes, orderedTopToBottom) {
     if (!this.canReorderParent(parent) || targetNodes.length <= 1) {
       return { changed: false, count: 0, blockedByInstance: !this.canReorderParent(parent) };
     }
 
-    const desiredChildren = [...parent.children];
+    const origChildren = parent.children; // Read ONCE per parent!
+    const isAuto = this.isAutoLayoutContainer(parent);
+    const yieldStep = isAuto ? 12 : 60;
+    let totalMoved = 0;
 
-    const applySubset = (subsetTargets, subsetOrdered, reverseForZStack) => {
-      if (subsetTargets.length <= 1) return;
-      const targetSet = new Set(subsetTargets);
+    const applySubset = async (subsetTargets, subsetOrdered, reverseForZStack) => {
+      const K = subsetOrdered.length;
+      if (subsetTargets.length <= 1 || K <= 1) return false;
+
+      const targetIdSet = new Set();
+      for (let i = 0; i < subsetTargets.length; i++) targetIdSet.add(subsetTargets[i].id);
+
       const slots = [];
-      for (let i = 0; i < parent.children.length; i++) {
-        if (targetSet.has(parent.children[i])) slots.push(i);
+      for (let i = 0; i < origChildren.length; i++) {
+        if (targetIdSet.has(origChildren[i].id)) slots.push(i);
       }
-      if (slots.length !== subsetOrdered.length) return;
-      // If reverseForZStack is true (standard containers): highest index = top of Layers Panel
-      const forArrayIndices = reverseForZStack ? [...subsetOrdered].reverse() : subsetOrdered;
-      for (let k = 0; k < slots.length; k++) {
-        desiredChildren[slots[k]] = forArrayIndices[k];
+      if (slots.length !== K) return false;
+
+      // Standard containers: highest children index = top of Figma Layers Panel
+      const desiredOrder = reverseForZStack ? [...subsetOrdered].reverse() : subsetOrdered;
+
+      // Fast-path: already in exact relative order -> 0 insertChild calls!
+      let alreadyOrdered = true;
+      for (let k = 0; k < K; k++) {
+        if (origChildren[slots[k]].id !== desiredOrder[k].id) {
+          alreadyOrdered = false;
+          break;
+        }
       }
+      if (alreadyOrdered) return false;
+
+      const minSlot = slots[0];
+      const maxSlot = slots[K - 1];
+      const isContiguous = (maxSlot - minSlot + 1 === K);
+
+      let start = 0;
+      let end = K - 1;
+      if (isContiguous) {
+        // Trim already-in-place prefix and suffix so partial fixes touch only the out-of-order slice
+        while (start <= end && origChildren[minSlot + start].id === desiredOrder[start].id) start++;
+        while (end >= start && origChildren[minSlot + end].id === desiredOrder[end].id) end--;
+        if (start > end) return false;
+      }
+
+      const effMinSlot = minSlot + start;
+      const anchorOrigId = origChildren[effMinSlot] ? origChildren[effMinSlot].id : null;
+      const batchSize = end - start + 1;
+      const shouldYield = isAuto ? batchSize > 15 : batchSize > 80;
+
+      // Strictly backward-only insertions at effMinSlot (k = end down to start):
+      // Every node desiredOrder[k] resides at index >= effMinSlot, so insertChild(effMinSlot, node)
+      // NEVER exceeds remaining siblings and NEVER moves unselected nodes!
+      for (let k = end; k >= start; k--) {
+        const node = desiredOrder[k];
+        if (!node || node.removed) continue;
+        if (k === end && anchorOrigId && node.id === anchorOrigId) {
+          continue; // Already sitting at effMinSlot!
+        }
+        try {
+          parent.insertChild(effMinSlot, node);
+          totalMoved++;
+          if (shouldYield && totalMoved % yieldStep === 0) {
+            await new Promise(r => setTimeout(r, 0));
+          }
+        } catch (err) {
+          console.warn('[LayerSort insertChild skipped]', node.name, err);
+        }
+      }
+      return true;
     };
 
-    if (this.isAutoLayoutContainer(parent)) {
-      const absTargets = targetNodes.filter(n => this.isAbsoluteChildInAutoLayout(parent, n));
-      const flowTargets = targetNodes.filter(n => !this.isAbsoluteChildInAutoLayout(parent, n));
-      const absSet = new Set(absTargets);
-      const absOrdered = orderedTopToBottom.filter(n => absSet.has(n));
-      const flowOrdered = orderedTopToBottom.filter(n => !absSet.has(n));
-      applySubset(absTargets, absOrdered, true);
-      applySubset(flowTargets, flowOrdered, false);
+    let anyChanged = false;
+    if (isAuto) {
+      const absTargets = [];
+      const flowTargets = [];
+      const absIdSet = new Set();
+      for (let i = 0; i < targetNodes.length; i++) {
+        const n = targetNodes[i];
+        if (this.isAbsoluteChildInAutoLayout(parent, n)) {
+          absTargets.push(n);
+          absIdSet.add(n.id);
+        } else {
+          flowTargets.push(n);
+        }
+      }
+      if (absTargets.length > 1) {
+        const absOrdered = orderedTopToBottom.filter(n => absIdSet.has(n.id));
+        if (await applySubset(absTargets, absOrdered, true)) anyChanged = true;
+      }
+      if (flowTargets.length > 1) {
+        const flowOrdered = orderedTopToBottom.filter(n => !absIdSet.has(n.id));
+        if (await applySubset(flowTargets, flowOrdered, false)) anyChanged = true;
+      }
     } else {
-      applySubset(targetNodes, orderedTopToBottom, true);
+      anyChanged = await applySubset(targetNodes, orderedTopToBottom, true);
     }
 
-    let anyDiff = false;
-    for (let i = 0; i < desiredChildren.length; i++) {
-      if (parent.children[i] !== desiredChildren[i]) {
-        anyDiff = true;
-        break;
-      }
-    }
-    if (!anyDiff) {
-      return { changed: false, count: targetNodes.length, blockedByInstance: false };
-    }
-
-    // Safe forward-pass insertion: desiredChildren[i] is guaranteed to sit at index j >= i < N, never out of bounds
-    for (let i = 0; i < desiredChildren.length; i++) {
-      if (parent.children[i] !== desiredChildren[i]) {
-        parent.insertChild(i, desiredChildren[i]);
-      }
-    }
-    return { changed: true, count: targetNodes.length, blockedByInstance: false };
+    return { changed: anyChanged, count: targetNodes.length, movedOps: totalMoved, blockedByInstance: false };
   },
 
   // Sort selection (or single selected container's children) in Layers Panel
-  sortSelection(selection, { direction = 'asc', basis = 'canvas' } = {}) {
+  async sortSelection(selection, { direction = 'asc', basis = 'canvas' } = {}) {
     if (!selection || selection.length === 0) {
       return { ok: false, reason: 'empty', sortedCount: 0 };
     }
@@ -3052,27 +3151,34 @@ const LayerOrganizerEngine = {
       }
     }
 
-    // Group target nodes by immediate parent
-    const byParent = new Map();
-    for (const n of targetNodes) {
+    // Group target nodes by immediate parent ID (immune to wrapper identity differences)
+    const byParentId = new Map();
+    for (let i = 0; i < targetNodes.length; i++) {
+      const n = targetNodes[i];
       if (!n || !n.parent) continue;
-      if (!byParent.has(n.parent)) byParent.set(n.parent, []);
-      byParent.get(n.parent).push(n);
+      const pid = n.parent.id;
+      let bucket = byParentId.get(pid);
+      if (!bucket) {
+        bucket = { parent: n.parent, nodes: [] };
+        byParentId.set(pid, bucket);
+      }
+      bucket.nodes.push(n);
     }
 
+    const parentCache = new Map();
     let sortedCount = 0;
     let changedGroups = 0;
     let blockedByInstance = false;
 
-    for (const [parent, group] of byParent.entries()) {
+    for (const { parent, nodes: group } of byParentId.values()) {
       if (group.length < 2) continue;
       let ordered = basis === 'name'
-        ? this.sortGroupByLayerName(group)
-        : this.sortGroupByCanvasReadingOrder(group);
+        ? this.sortGroupByLayerName(group, { parentCache })
+        : this.sortGroupByCanvasReadingOrder(group, { sameParent: true, parentCache });
       if (direction === 'desc') {
         ordered = [...ordered].reverse();
       }
-      const res = this.applyTopToBottomOrderInParent(parent, group, ordered);
+      const res = await this.applyTopToBottomOrderInParent(parent, group, ordered);
       if (res.blockedByInstance) {
         blockedByInstance = true;
       } else {
@@ -3100,18 +3206,29 @@ const LayerOrganizerEngine = {
     if (!selection || selection.length === 0) {
       return { layers: [], isCanvasAligned: true };
     }
-    const panelOrdered = this.sortByLayersPanelOrder(selection);
+    const parentCache = new Map();
+    const panelOrdered = this.sortByLayersPanelOrder(selection, parentCache);
     let isCanvasAligned = true;
     if (panelOrdered.length >= 2) {
-      const byParent = new Map();
-      for (const n of panelOrdered) {
+      const byParentId = new Map();
+      for (let i = 0; i < panelOrdered.length; i++) {
+        const n = panelOrdered[i];
         if (!n.parent) continue;
-        if (!byParent.has(n.parent)) byParent.set(n.parent, []);
-        byParent.get(n.parent).push(n);
+        const pid = n.parent.id;
+        let group = byParentId.get(pid);
+        if (!group) {
+          group = [];
+          byParentId.set(pid, group);
+        }
+        group.push(n);
       }
-      for (const [, group] of byParent.entries()) {
+      for (const group of byParentId.values()) {
         if (group.length < 2) continue;
-        const canvasOrdered = this.sortGroupByCanvasReadingOrder(group);
+        const canvasOrdered = this.sortGroupByCanvasReadingOrder(group, {
+          sameParent: true,
+          alreadyPanelOrdered: true,
+          parentCache
+        });
         for (let i = 0; i < group.length; i++) {
           if (group[i].id !== canvasOrdered[i].id) {
             isCanvasAligned = false;
@@ -3155,7 +3272,34 @@ function getCurrentUserSafely() {
   };
 }
 
+let isSortingLayersLock = false;
+let activeCancelEpoch = 0;
+
+function buildCollageRows(selection, columns) {
+  const colNum = parseInt(columns, 10);
+  if (Number.isFinite(colNum) && colNum > 0) {
+    const ordered = LayerOrganizerEngine.sortGroupByCanvasReadingOrder(selection);
+    const rows = [];
+    for (let i = 0; i < ordered.length; i += colNum) {
+      rows.push(ordered.slice(i, i + colNum));
+    }
+    return rows;
+  }
+  return LayoutEngine.groupByCanvasRows(selection);
+}
+
 const Handlers = {
+  // --- 0. Global Task Control ---
+  'task/cancel': async (requestId) => {
+    activeCancelEpoch++;
+    figma.notify('⏹️ 已取消当前任务');
+    sendToUI({
+      type: 'task/failed',
+      requestId,
+      payload: { taskId: requestId, cancelled: true, error: { code: 'CANCELLED', message: '任务已取消' } }
+    });
+  },
+
   // --- 1. Selection & Core Handlers ---
   'selection/request': async (requestId) => {
     const summary = SelectionEngine.scan();
@@ -3591,6 +3735,7 @@ const Handlers = {
     }
     
     try {
+      const myCancelEpoch = activeCancelEpoch;
       const total = selection.length;
       const keys = (tinifyKeys || []).filter(k => (k.compressCount || 0) < 500);
       const isCloudCompress = keys.length > 0;
@@ -3617,6 +3762,7 @@ const Handlers = {
 
       async function worker() {
         while (nextIndex < total) {
+          if (activeCancelEpoch !== myCancelEpoch) return;
           const i = nextIndex++;
           const node = selection[i];
           const layerName = node.name || `图层 ${i + 1}`;
@@ -3737,6 +3883,10 @@ const Handlers = {
         workers.push(worker());
       }
       await Promise.all(workers);
+
+      if (activeCancelEpoch !== myCancelEpoch) {
+        return;
+      }
 
       sendToUI({
         type: 'compression/progress',
@@ -4233,7 +4383,7 @@ const Handlers = {
 
   'artboards/apply-locales-rename': async (requestId, payload) => {
     const { renames = [] } = payload || {};
-    let renamedCount = 0;
+    const resolvedItems = [];
     for (const item of renames) {
       try {
         let node = null;
@@ -4250,25 +4400,37 @@ const Handlers = {
             node = figma.currentPage.findOne(n => n.id === item.id);
           } catch (e) {}
         }
-
         if (node && item.newName && typeof item.newName === 'string') {
-          const finalName = item.newName.trim();
-          try {
-            const savedBase = node.getPluginData('volc_orig_base_name');
-            const lastRenamedTo = node.getPluginData('volc_last_renamed_to');
-            if (!savedBase || (lastRenamedTo && node.name !== lastRenamedTo)) {
-              node.setPluginData('volc_orig_base_name', item.baseName || node.name);
-            }
-            node.setPluginData('volc_last_renamed_to', finalName);
-            if (item.locale) {
-              node.setPluginData('volc_locale', item.locale);
-            }
-          } catch (e) {}
-          node.name = finalName;
-          renamedCount++;
+          resolvedItems.push({ node, item });
         } else {
           console.warn(`[Artboard Rename] Node not found or invalid newName for item:`, item);
         }
+      } catch (err) {
+        console.warn(`[Artboard Rename] Error resolving node ${item.id}:`, err);
+      }
+    }
+
+    if (resolvedItems.length > 0) {
+      NodeHistoryManager.recordLayerNamesBeforeChange(resolvedItems.map(r => r.node), 'layers');
+    }
+
+    let renamedCount = 0;
+    for (const { node, item } of resolvedItems) {
+      try {
+        const finalName = item.newName.trim();
+        try {
+          const savedBase = node.getPluginData('volc_orig_base_name');
+          const lastRenamedTo = node.getPluginData('volc_last_renamed_to');
+          if (!savedBase || (lastRenamedTo && node.name !== lastRenamedTo)) {
+            node.setPluginData('volc_orig_base_name', item.baseName || node.name);
+          }
+          node.setPluginData('volc_last_renamed_to', finalName);
+          if (item.locale) {
+            node.setPluginData('volc_locale', item.locale);
+          }
+        } catch (e) {}
+        node.name = finalName;
+        renamedCount++;
       } catch (err) {
         console.warn(`[Artboard Rename] Error renaming node ${item.id}:`, err);
       }
@@ -4402,7 +4564,22 @@ const Handlers = {
       return;
     }
 
-    const textNodes = SelectionEngine.getTextNodes();
+    // Order top-level selection & inner text nodes strictly by Canvas Visual Reading Order (Top-to-Bottom, Left-to-Right)
+    const visualSelection = LayerOrganizerEngine.sortGroupByCanvasReadingOrder(figma.currentPage.selection || []);
+    const seenTextIds = new Set();
+    const textNodes = [];
+    for (const rootNode of visualSelection) {
+      const inner = SelectionEngine.getTextNodes([rootNode]);
+      const orderedInner = inner.length > 1
+        ? LayerOrganizerEngine.sortGroupByCanvasReadingOrder(inner)
+        : inner;
+      for (const tn of orderedInner) {
+        if (!seenTextIds.has(tn.id)) {
+          seenTextIds.add(tn.id);
+          textNodes.push(tn);
+        }
+      }
+    }
     if (textNodes.length === 0) {
       figma.notify('请先选中需要填充的可见文本图层');
       sendToUI({
@@ -4461,30 +4638,69 @@ const Handlers = {
       sendToUI({
         type: 'task/failed',
         requestId,
-        payload: { taskId: requestId, scope: 'fill', error: { message: '未选中图层' } },
+        payload: { taskId: requestId, scope: 'layers', error: { message: '未选中图层' } },
       });
       return;
     }
 
-    NodeHistoryManager.recordLayerNamesBeforeChange(selection, 'fill');
+    // Isolated 'layers' undo stack (never pollutes 'fill' or 'translate')
+    NodeHistoryManager.recordLayerNamesBeforeChange(selection, 'layers');
 
+    // Follow Canvas Visual Reading Order (Top-to-Bottom rows, Left-to-Right columns) so banner naming matches visual layout!
+    const orderedSelection = LayerOrganizerEngine.sortGroupByCanvasReadingOrder(selection);
     let count = 0;
-    for (let i = 0; i < selection.length; i++) {
-      const node = selection[i];
-      const raw = validLines.length > 0
-        ? (mode === 'random' ? validLines[Math.floor(Math.random() * validLines.length)] : validLines[i % validLines.length])
-        : node.name;
+    for (let i = 0; i < orderedSelection.length; i++) {
+      const node = orderedSelection[i];
+      let raw = node.name;
+      if (validLines.length > 0) {
+        if (mode === 'random') {
+          raw = validLines[Math.floor(Math.random() * validLines.length)];
+        } else if (mode === 'reverse') {
+          raw = validLines[(validLines.length - 1) - (i % validLines.length)];
+        } else {
+          raw = validLines[i % validLines.length];
+        }
+      }
       node.name = `${prefix}${raw}${suffix}`;
       count++;
     }
 
     figma.notify(`🏷️ 成功重命名 ${count} 个图层（可点撤回恢复）`);
     sendToUI({
+      type: 'layers/renamed',
+      requestId,
+      payload: {
+        ok: true,
+        renamedCount: count,
+        ...LayerOrganizerEngine.serializeSelection(figma.currentPage.selection)
+      }
+    });
+    sendToUI({
       type: 'task/completed',
       requestId,
-      payload: { taskId: requestId, scope: 'fill', message: `成功重命名 ${count} 个图层` },
+      payload: { taskId: requestId, scope: 'layers', message: `成功重命名 ${count} 个图层` },
     });
-    sendToUI({ type: 'selection/changed', requestId, payload: SelectionEngine.scan() });
+    sendToUI({ type: 'selection/changed', requestId, payload: { ...SelectionEngine.scan(), suppressAutoDetect: true } });
+  },
+
+  'layers/undo': async (requestId) => {
+    const result = await NodeHistoryManager.undo('layers');
+    if (result.restored > 0) {
+      figma.notify(`↩️ 已撤回图层命名，恢复 ${result.restored} 个图层`);
+    } else {
+      figma.notify('当前没有可撤回的图层命名记录');
+    }
+    sendToUI({
+      type: 'layers/renamed',
+      requestId,
+      payload: {
+        ok: result.restored > 0,
+        renamedCount: 0,
+        undoneCount: result.restored,
+        ...LayerOrganizerEngine.serializeSelection(figma.currentPage.selection)
+      }
+    });
+    sendToUI({ type: 'selection/changed', requestId, payload: { ...SelectionEngine.scan(), suppressAutoDetect: true } });
   },
 
   // --- 4. Crop & Tools Handlers ---
@@ -4850,43 +5066,63 @@ const Handlers = {
   },
 
   'layers/sort': async (requestId, payload) => {
-    const { direction = 'asc', basis = 'canvas' } = payload || {};
-    const selection = figma.currentPage.selection;
-    const res = LayerOrganizerEngine.sortSelection(selection, { direction, basis });
+    if (isSortingLayersLock) return;
+    isSortingLayersLock = true;
+    try {
+      const { direction = 'asc', basis = 'canvas', includeSnapshot = false } = payload || {};
+      const selection = figma.currentPage.selection;
+      const res = await LayerOrganizerEngine.sortSelection(selection, { direction, basis });
 
-    if (!res.ok) {
-      let errMsg = '请先选中至少 2 个同级图层进行排序';
-      if (res.reason === 'empty') errMsg = '请先在画布中选中需要理清顺序的图层';
-      else if (res.reason === 'need_multiple') errMsg = '请选中至少 2 个图层（或包含多个子图层的容器）';
-      else if (res.reason === 'instance_locked') errMsg = '组件实例内部子图层受 Figma 限制无法调整顺序';
-      else if (res.reason === 'not_siblings') errMsg = '请选中同一父级下的多个图层进行排序';
-      figma.notify(`⚠️ ${errMsg}`, { error: true });
+      if (!res.ok) {
+        let errMsg = '请先选中至少 2 个同级图层进行排序';
+        if (res.reason === 'empty') errMsg = '请先在画布中选中需要理清顺序的图层';
+        else if (res.reason === 'need_multiple') errMsg = '请选中至少 2 个图层（或包含多个子图层的容器）';
+        else if (res.reason === 'instance_locked') errMsg = '组件实例内部子图层受 Figma 限制无法调整顺序';
+        else if (res.reason === 'not_siblings') errMsg = '请选中同一父级下的多个图层进行排序';
+        figma.notify(`⚠️ ${errMsg}`, { error: true });
+        sendToUI({
+          type: 'layers/sorted',
+          requestId,
+          payload: {
+            ok: false,
+            error: errMsg,
+            ...(includeSnapshot ? LayerOrganizerEngine.serializeSelection(selection) : {})
+          }
+        });
+        return;
+      }
+
+      const dirLabel = direction === 'desc' ? '倒序' : '正序';
+      const basisLabel = basis === 'name' ? '按名称' : '按画布位置';
+      const toastMsg = res.sortedSingleContainerName
+        ? `✓ 已将「${res.sortedSingleContainerName}」内 ${res.sortedCount} 个子图层${basisLabel}${dirLabel}理清`
+        : (res.changed
+            ? `✓ 已将 ${res.sortedCount} 个图层${basisLabel}${dirLabel}理清`
+            : `✓ 当前 ${res.sortedCount} 个图层已是${basisLabel}${dirLabel}状态`);
+      figma.notify(toastMsg);
+
+      const snapshot = includeSnapshot
+        ? LayerOrganizerEngine.serializeSelection(figma.currentPage.selection)
+        : {};
       sendToUI({
         type: 'layers/sorted',
         requestId,
-        payload: { ok: false, error: errMsg, ...LayerOrganizerEngine.serializeSelection(selection) }
+        payload: { ok: true, changed: res.changed, sortedCount: res.sortedCount, message: toastMsg, ...snapshot }
       });
-      return;
+    } catch (err) {
+      console.error('[LayerSort Error]', err);
+      figma.notify(`图层排序异常: ${err.message || '未知错误'}`, { error: true });
+      sendToUI({
+        type: 'layers/sorted',
+        requestId,
+        payload: { ok: false, error: err.message || '图层排序异常' }
+      });
+    } finally {
+      isSortingLayersLock = false;
     }
-
-    const dirLabel = direction === 'desc' ? '倒序' : '正序';
-    const basisLabel = basis === 'name' ? '按名称' : '按画布位置';
-    const toastMsg = res.sortedSingleContainerName
-      ? `✓ 已将「${res.sortedSingleContainerName}」内 ${res.sortedCount} 个子图层${basisLabel}${dirLabel}理清`
-      : (res.changed
-          ? `✓ 已将 ${res.sortedCount} 个图层${basisLabel}${dirLabel}理清`
-          : `✓ 当前 ${res.sortedCount} 个图层已是${basisLabel}${dirLabel}状态`);
-    figma.notify(toastMsg);
-
-    const snapshot = LayerOrganizerEngine.serializeSelection(figma.currentPage.selection);
-    sendToUI({
-      type: 'layers/sorted',
-      requestId,
-      payload: { ok: true, changed: res.changed, sortedCount: res.sortedCount, message: toastMsg, ...snapshot }
-    });
   },
 
-  'layers/rename': async (requestId, payload) => {
+  'layers/batch-rename': async (requestId, payload) => {
     const { renames = [] } = payload || {};
     if (!Array.isArray(renames) || renames.length === 0) {
       sendToUI({
@@ -4906,9 +5142,13 @@ const Handlers = {
       })
     );
 
+    const validResolved = resolved.filter(Boolean);
+    if (validResolved.length > 0) {
+      NodeHistoryManager.recordLayerNamesBeforeChange(validResolved.map(r => r.node), 'layers');
+    }
+
     let renamedCount = 0;
-    for (const entry of resolved) {
-      if (!entry) continue;
+    for (const entry of validResolved) {
       if (entry.node.name !== entry.newName) {
         entry.node.name = entry.newName;
         renamedCount++;
@@ -4933,7 +5173,7 @@ const Handlers = {
   },
 
   'artboards/create-canvas-composite': async (requestId, payload) => {
-    const { withTitles = true } = payload || {};
+    const { withTitles = true, columns = 'auto' } = payload || {};
     const selection = figma.currentPage.selection;
     if (!selection || selection.length === 0) {
       figma.notify('请先选中需要拼图的画板或图层', { error: true });
@@ -4960,7 +5200,7 @@ const Handlers = {
     }
 
     try {
-      const rows = LayoutEngine.groupByCanvasRows(selection);
+      const rows = buildCollageRows(selection, columns);
       const allNodesCount = selection.length;
 
       let maxX = -Infinity, minY = Infinity;
@@ -5040,6 +5280,7 @@ const Handlers = {
   },
 
   'artboards/render-composite-for-local': async (requestId, payload) => {
+    const { withTitles = true, columns = 'auto' } = payload || {};
     const selection = figma.currentPage.selection;
     if (!selection || selection.length === 0) {
       figma.notify('请先选中需要拼图的画板或图层', { error: true });
@@ -5054,7 +5295,7 @@ const Handlers = {
     figma.notify('⏳ 正在导出并合成拼图...', { timeout: 1500 });
 
     try {
-      const rows = LayoutEngine.groupByCanvasRows(selection);
+      const rows = buildCollageRows(selection, columns);
       const rowsPayload = [];
 
       for (const row of rows) {
@@ -5080,7 +5321,7 @@ const Handlers = {
       sendToUI({
         type: 'artboards/do-local-image-clipboard',
         requestId,
-        payload: { rows: rowsPayload, withTitles: true }
+        payload: { rows: rowsPayload, withTitles: withTitles !== false }
       });
     } catch (err) {
       console.error('[Render Composite For Local Error]', err);
@@ -5560,11 +5801,30 @@ const Handlers = {
   },
 };
 
+// Vertical-Slice Route Registry (Startup Duplicate-Route Guard)
+const RouteRegistry = new Map();
+function registerRoute(route, handler) {
+  if (typeof route !== 'string' || !route) {
+    throw new Error('[RouteRegistry] Route name must be a non-empty string');
+  }
+  if (typeof handler !== 'function') {
+    throw new Error(`[RouteRegistry] Handler for "${route}" must be a function`);
+  }
+  if (RouteRegistry.has(route)) {
+    throw new Error(`[RouteRegistry] Duplicate route registration blocked: "${route}"`);
+  }
+  RouteRegistry.set(route, handler);
+}
+
+for (const routeKey of Object.keys(Handlers)) {
+  registerRoute(routeKey, Handlers[routeKey]);
+}
+
 // Central Request Router
 async function handleUIRequest(request) {
   const { type, requestId, payload } = request;
   try {
-    const handler = Handlers[type];
+    const handler = RouteRegistry.get(type);
     if (typeof handler === 'function') {
       await handler(requestId, payload);
     } else {

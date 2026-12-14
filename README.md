@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![Version](https://img.shields.io/badge/version-v1.1.7-blue.svg?style=flat-square)](https://github.com/haifengcy/Figma-VolcBox/releases)
+[![Version](https://img.shields.io/badge/version-v2.0.0-blue.svg?style=flat-square)](https://github.com/haifengcy/Figma-VolcBox/releases)
 [![Website](https://img.shields.io/badge/website-figma--volcbox.pages.dev-orange.svg?style=flat-square)](https://figma-volcbox.pages.dev)
 [![Figma](https://img.shields.io/badge/Figma-Plugin_API-F24E1E?style=flat-square&logo=figma&logoColor=white)](https://www.figma.com)
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=flat-square)](LICENSE)
@@ -13,7 +13,7 @@
 
 <br>
 
-[🌐 访问官方主页](https://volcbox.pages.dev) · [📦 下载插件安装包 (.zip)](https://volcbox.pages.dev/VolcBox_v1.1.7.zip) · [🐛 提交反馈 / Issue](https://github.com/haifengcy/Figma-VolcBox/issues)
+[🌐 访问官方主页](https://volcbox.pages.dev) · [📦 下载插件安装包 (.zip)](https://volcbox.pages.dev/VolcBox_v2.0.0.zip) · [🐛 提交反馈 / Issue](https://github.com/haifengcy/Figma-VolcBox/issues)
 
 <br>
 
@@ -27,15 +27,17 @@
 
 ---
 
-## 📢 最近更新 · v1.1.7 版本动态
+## 📢 最近更新 · v2.0.0 版本动态
 
-> 💡 **解决中文混排业务编码与标点后英文被误转小写、以及表单冒号/括号被误删的痛点：新增源文内嵌编码与专有词大小写无损锁定，升级标点分界智能首字母规范。**
+> 💡 **彻底告别「反复点进二级页再点返回」的割裂与花哨噪音：VolcBox v2.0 全面重构为极简灰度单屏豆腐块 + 灵动岛式悬停容器形变浮窗，10 大高频提效工具一屏直达、零功能丢失、大批量画板稳如磐石。**
 
 | 模块 | 🎯 更新亮点 | ⚡ 实际设计收益 |
 | :--- | :--- | :--- |
-| 🔒 内嵌编码与专有词锁定 | **业务编号与品牌词跨语种大小写原样保护**<br>解决中文混排文案（如 `渠道代码：CH001`、`升级 Pro 会员`、`支持 TRC20`）翻译后编码被强转为 `ch001` 小写的痛点。 | 自动提取源文中的字母数字混合编号、大写缩写（`KYC`、`UID`、`PRO`）与驼峰品牌词，在 100+ 目标语种与富文本标签中 100% 锁定原大小写；独立编号图层自动豁免翻译。 |
-| ✍️ 标点分界智能大小写 | **冒号 / 斜杠 / 括号分界首字母精准规范**<br>解决紧跟在 `：`、`/`、`()`、`【】` 后的单词在句中被误转小写的痛点。 | `登录/注册` 精准输出 `Login/Register`，`提示：请检查...` 输出 `Tip: Please check...`，`【公告】系统升级...` 输出 `[Notice] System...`，告别手动逐个改大写。 |
-| 🛡️ 表单标点与括号无损保留 | **识别源文意图保留末尾冒号、问号与外层括号**<br>解决表单标签（如 `渠道代码：`）或辅助说明（如 `（可选）`）在极简化时被误删符号的痛点。 | 仅清理机器翻译多余补全的句末句号，原文自带的末尾 `：` / `？` / `！` / `...` 及外层括号 100% 无损保留，中译西文全角冒号自动规范为半角空格排版。 |
+| 🧊 极简豆腐块 · 零跳转浮窗 | **单屏 3 列豆腐块 + 2D 容器形变浮窗 + 长按拖拽排序**<br>解决旧版多 Tab 堆叠、频繁进出二级页打断心流以及原生下拉白底刺眼的痛点。 | 鼠标悬停即平滑展开浮窗、跨模块与切 Tab 丝滑形变伸缩，操作后自动锁窗、点空白才关；支持长按自由拖拽调整常用顺序并自动云同步；全产品替换为深浅色定制下拉菜单。 |
+| 🌐 翻译极简提速 | **4 项智能保护全面内嵌常驻 + 浮窗底边贴合进度条**<br>解决翻译选项繁杂、反复勾选保护开关以及盯着底栏找进度的痛点。 | 数据与编码保护（锁定 `CH001` 大小写）、富文本保真、智能大小写与算法防爆框全部默认内嵌生效；进度条直接贴合当前浮窗底缘展示，视线无需离开操作区。 |
+| ✏️ 数据填充与多行改名升级 | **默认「自定义内容」+ 词库增删 + 自适应限高 + 自动智能分行**<br>解决几十个 Banner 填充乱序、词库无法删除以及每次粘贴要手动分行的痛点。 | 严格按画布从上到下、从左到右视觉阅读序精准填充与改名；粘贴表格/逗号/顿号全自动分行；文本框随行数在 `76~216px` 间平滑伸缩；词库支持随时新建与悬停一键删除。 |
+| 🤖 AI 密钥池双路由解耦 | **1 个共享 AI 密钥池 + 2 条独立路由（配 `?` 悬停解释）**<br>解决配置三方大模型给图层 AI 使用时，误把日常免费翻译通道抢占掉的痛点。 | 6 家服务商（含 SiliconFlow 与自定义 API）统一入池保存；日常翻译继续走「官方免费极速」，图层多语言画板识别可独立选用池内三方模型，互不干扰、绝不清空 Key。 |
+| 🛡️ 百图层压测安全与模块隔离 | **分批理序防崩溃 + 独立撤回栈 + 启动期防重名路由守卫**<br>解决几十上百个图层一键理清面板卡死崩溃，以及改动某个功能误伤其他功能的痛点。 | 大批量图层正倒序理清流畅不卡死；翻译、填充、图层命名各拥独立撤回栈互不串台；底层按垂直切片彻底隔离，稳定可靠。 |
 
 ---
 
@@ -61,7 +63,7 @@
 ## 🚀 极速上手（3 步搞定）
 
 1. **下载安装包**：
-   直接下载最新 [VolcBox_v1.1.7.zip](https://volcbox.pages.dev/VolcBox_v1.1.7.zip) 并解压到本地（或 `git clone https://github.com/haifengcy/Figma-VolcBox.git`）；
+   直接下载最新 [VolcBox_v2.0.0.zip](https://volcbox.pages.dev/VolcBox_v2.0.0.zip) 并解压到本地（或 `git clone https://github.com/haifengcy/Figma-VolcBox.git`）；
 2. **在 Figma 中导入**：
    Figma 菜单：`Plugins` ➔ `Development` ➔ `Import plugin from manifest...`，选中目录中的 **`manifest.json`**；
 3. **即刻提效**：
