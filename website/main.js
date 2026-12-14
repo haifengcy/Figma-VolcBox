@@ -1,6 +1,6 @@
 // =====================================================================
-// VolcBox v2.0 Official Landing Page — Authentic Interactive Simulator
-// Hover 2D Container Morphing · FLIP Segmented Control · Drag Reorder
+// VolcBox v2.0 Official Landing Page — Visual-First Interactive Engine
+// Live Simulator + 4 Interactive Exhibits + 10-Module Direct Launcher
 // =====================================================================
 
 const SIM_ICONS = {
@@ -21,22 +21,23 @@ const SIM_ICONS = {
 };
 
 const SIM_MODULES = {
-  translate:  { id: 'translate',  label: '翻译',     title: '多语言翻译',     kind: 'bubble',  getWidth: (s) => s.translateMode === 'frame' ? 364 : 318 },
-  fill:       { id: 'fill',       label: '填充',     title: '智能数据填充',   kind: 'bubble',  getWidth: () => 352 },
-  layers:     { id: 'layers',     label: '图层理序', title: '图层理序与命名', kind: 'bubble',  getWidth: (s) => s.layersTab === 'native' ? 370 : 332 },
-  compress:   { id: 'compress',   label: '压缩导出', title: 'TinyPNG 压缩',   kind: 'bubble',  getWidth: () => 322 },
+  translate:  { id: 'translate',  label: '翻译',     title: '多语言翻译',     kind: 'bubble',  getWidth: (s) => s.translateMode === 'frame' ? 356 : 316 },
+  fill:       { id: 'fill',       label: '填充',     title: '数据填充',       kind: 'bubble',  getWidth: () => 348 },
+  layers:     { id: 'layers',     label: '图层理序', title: '图层理序与命名', kind: 'bubble',  getWidth: (s) => s.layersTab === 'native' ? 364 : 326 },
+  compress:   { id: 'compress',   label: '压缩导出', title: 'TinyPNG 压缩',   kind: 'bubble',  getWidth: () => 316 },
   slice:      { id: 'slice',      label: '智能切图', title: '智能切图',       kind: 'split',   actions: ['标注', '清除'] },
-  collage:    { id: 'collage',    label: '画布拼图', title: '画布拼图直拷',   kind: 'bubble',  getWidth: () => 296 },
-  color:      { id: 'color',      label: '全局调色', title: '全局 HSL 调色',  kind: 'bubble',  getWidth: () => 302 },
-  import:     { id: 'import',     label: '批量导入', title: '本地素材导入',   kind: 'bubble',  getWidth: () => 308 },
-  lineheight: { id: 'lineheight', label: '文本行高', title: '文本行高',       kind: 'split',   actions: ['转 Auto', '转像素'] },
-  crop:       { id: 'crop',       label: 'PNG 裁切', title: 'PNG 透明裁切',   kind: 'instant' },
-  settings:   { id: 'settings',   label: '设置',     title: 'AI 双路由与偏好', kind: 'bubble',  getWidth: () => 342 },
+  collage:    { id: 'collage',    label: '画布拼图', title: '画布拼图',       kind: 'bubble',  getWidth: () => 286 },
+  color:      { id: 'color',      label: '全局调色', title: '全局调色',       kind: 'bubble',  getWidth: () => 296 },
+  import:     { id: 'import',     label: '批量导入', title: '批量导入',       kind: 'bubble',  getWidth: () => 296 },
+  lineheight: { id: 'lineheight', label: '文本行高', title: '文本行高',       kind: 'split',   actions: ['Auto', '像素'] },
+  crop:       { id: 'crop',       label: 'PNG 裁切', title: 'PNG 裁切',       kind: 'instant' },
+  settings:   { id: 'settings',   label: '设置',     title: 'AI 双路由与偏好', kind: 'bubble',  getWidth: () => 332 },
 };
 
 const simState = {
   theme: 'dark',
   order: ['translate', 'fill', 'layers', 'compress', 'slice', 'collage', 'color', 'import', 'lineheight', 'crop'],
+  interacted: false,
   openId: null,
   locked: false,
   hoverTimer: null,
@@ -45,45 +46,39 @@ const simState = {
   runningTimer: null,
   toastTimer: null,
 
-  // Module interactive states
-  translateMode: 'text', // 'text' | 'frame'
+  translateMode: 'text',
   translateLang: 'en',
   fillPreset: '__custom__',
-  fillText: '中文简体-zh-CN\n英语-en-US\n日语-ja-JP\n韩语-ko-KR',
-  layersTab: 'native', // 'native' | 'list' | 'i18n'
+  fillText: 'zh-CN\nen-US\nja-JP\nko-KR',
+  layersTab: 'native',
   layersSorted: false,
   compressFmt: 'PNG',
   compressScale: '2x',
   collageCols: 3,
-  collageTitles: true,
   colorScope: 'all',
   colorHue: 12,
-  importCols: 5,
-  routeTranslate: 'free-fast',
-  routeAi: 'deepseek',
 };
 
 const LANG_PREVIEWS = {
-  en: { tag: '英语 · EN（CH001 已锁定）', html: `Channel Code: <span class="vb-preview-code">CH001</span> · <strong>50% OFF</strong>` },
-  ja: { tag: '日语 · JA（CH001 已锁定）', html: `チャネルコード：<span class="vb-preview-code">CH001</span> · <strong>50% OFF</strong>` },
-  ko: { tag: '韩语 · KO（CH001 已锁定）', html: `채널 코드: <span class="vb-preview-code">CH001</span> · <strong>50% 할인</strong>` },
-  de: { tag: '德语 · DE（CH001 已锁定）', html: `Kanalcode: <span class="vb-preview-code">CH001</span> · <strong>50% Rabatt</strong>` },
+  en: { tag: 'EN', html: `Channel Code: <span class="vb-preview-code">CH001</span> · <strong>50% OFF</strong>` },
+  ja: { tag: 'JA', html: `チャネル：<span class="vb-preview-code">CH001</span> · <strong>50% OFF</strong>` },
+  ko: { tag: 'KO', html: `채널 코드: <span class="vb-preview-code">CH001</span> · <strong>50% 할인</strong>` },
+  de: { tag: 'DE', html: `Kanalcode: <span class="vb-preview-code">CH001</span> · <strong>50% Rabatt</strong>` },
 };
 
 const FILL_PRESET_DATA = {
-  __custom__: { label: '自定义内容', text: '中文简体-zh-CN\n英语-en-US\n日语-ja-JP\n韩语-ko-KR' },
-  names: { label: '中文姓名', text: '张伟\n王芳\n李娜\n陈杰' },
-  prices: { label: '价格金额', text: '¥ 99.00\n¥ 199.00\n¥ 299.00\n¥ 499.00' },
+  __custom__: { label: '自定义', text: 'zh-CN\nen-US\nja-JP\nko-KR' },
+  names: { label: '姓名', text: '张伟\n王芳\n李娜\n陈杰' },
+  prices: { label: '金额', text: '¥ 99.00\n¥ 199.00\n¥ 299.00\n¥ 499.00' },
 };
 
-// ---------- Helpers ----------
 function simToast(msg) {
   const el = document.getElementById('sim-toast');
   if (!el) return;
   el.textContent = msg;
   el.classList.add('is-show');
   clearTimeout(simState.toastTimer);
-  simState.toastTimer = setTimeout(() => el.classList.remove('is-show'), 2200);
+  simState.toastTimer = setTimeout(() => el.classList.remove('is-show'), 2000);
 }
 
 function updateSimCanvas(tag, html) {
@@ -103,14 +98,14 @@ function runEdgeProgress(label, doneCb) {
   lockBubble();
   clearInterval(simState.runningTimer);
   lbl.textContent = label;
-  pctEl.textContent = '12%';
-  bar.style.width = '12%';
+  pctEl.textContent = '15%';
+  bar.style.width = '15%';
   wrap.classList.add('is-visible');
   syncBubbleHeight();
 
-  let pct = 12;
+  let pct = 15;
   simState.runningTimer = setInterval(() => {
-    pct += 22;
+    pct += 25;
     if (pct >= 100) {
       pct = 100;
       pctEl.textContent = '100%';
@@ -121,34 +116,33 @@ function runEdgeProgress(label, doneCb) {
         bar.style.width = '0%';
         syncBubbleHeight();
         if (doneCb) doneCb();
-      }, 240);
+      }, 220);
     } else {
       pctEl.textContent = `${pct}%`;
       bar.style.width = `${pct}%`;
     }
-  }, 110);
+  }, 95);
 }
 
-// ---------- Render Tofu Grid ----------
+// ---------- Render Simulator Tofu Grid ----------
 function renderTofuGrid() {
   const grid = document.getElementById('sim-tofu-grid');
   if (!grid) return;
 
-  grid.innerHTML = simState.order.map((id) => {
+  grid.innerHTML = simState.order.map((id, idx) => {
     const mod = SIM_MODULES[id];
     const isActive = simState.openId === id;
+    const beacon = !simState.interacted && idx === 0 ? 'has-beacon' : '';
     const splitHtml = mod.kind === 'split' ? `
       <div class="vb-split-overlay">
         <button class="vb-split-half" type="button" data-split-action="${mod.id}:0">${mod.actions[0]}</button>
         <button class="vb-split-half" type="button" data-split-action="${mod.id}:1">${mod.actions[1]}</button>
       </div>
     ` : '';
-    const instantTag = mod.kind === 'instant' ? `<span class="vb-tofu-badge">直行</span>` : '';
 
     return `
-      <div class="vb-tofu ${mod.kind === 'split' ? 'is-split' : ''} ${isActive ? 'is-active' : ''}"
+      <div class="vb-tofu ${mod.kind === 'split' ? 'is-split' : ''} ${isActive ? 'is-active' : ''} ${beacon}"
            data-mod="${mod.id}" draggable="true">
-        ${instantTag}
         <span class="vb-tofu-icon">${SIM_ICONS[mod.id]}</span>
         <span class="vb-tofu-label">${mod.label}</span>
         ${splitHtml}
@@ -156,16 +150,19 @@ function renderTofuGrid() {
     `;
   }).join('');
 
-  // Bind hover, click & drag reorder events
   grid.querySelectorAll('.vb-tofu').forEach((tile) => {
     const id = tile.dataset.mod;
     const mod = SIM_MODULES[id];
 
     tile.addEventListener('mouseenter', () => {
+      if (!simState.interacted) {
+        simState.interacted = true;
+        grid.querySelectorAll('.has-beacon').forEach((el) => el.classList.remove('has-beacon'));
+      }
       if (simState.locked || mod.kind !== 'bubble') return;
       clearTimeout(simState.closeTimer);
       clearTimeout(simState.hoverTimer);
-      simState.hoverTimer = setTimeout(() => openBubble(id, tile, false), simState.openId ? 40 : 90);
+      simState.hoverTimer = setTimeout(() => openBubble(id, tile, false), simState.openId ? 35 : 80);
     });
 
     tile.addEventListener('mouseleave', () => {
@@ -175,16 +172,17 @@ function renderTofuGrid() {
 
     tile.addEventListener('click', (e) => {
       if (e.target.closest('.vb-split-half')) return;
+      simState.interacted = true;
+      grid.querySelectorAll('.has-beacon').forEach((el) => el.classList.remove('has-beacon'));
       if (mod.kind === 'instant') {
         closeBubble();
-        simToast('✂️ 已自适应扫描并裁切选中 PNG 透明边缘');
-        updateSimCanvas('已裁切 · 贴合真实边缘', 'PNG 透明留白已剔除（抗噪阈值 12px）');
+        simToast('✂️ PNG 透明边缘已裁切');
+        updateSimCanvas('TRIMMED', 'PNG 透明留白已贴边裁切');
       } else if (mod.kind === 'bubble') {
         openBubble(id, tile, true);
       }
     });
 
-    // Drag-to-reorder tofu tiles
     tile.addEventListener('dragstart', (e) => {
       simState.dragSrcId = id;
       closeBubble();
@@ -199,9 +197,7 @@ function renderTofuGrid() {
 
     tile.addEventListener('dragover', (e) => {
       e.preventDefault();
-      if (simState.dragSrcId && simState.dragSrcId !== id) {
-        tile.classList.add('is-drag-over');
-      }
+      if (simState.dragSrcId && simState.dragSrcId !== id) tile.classList.add('is-drag-over');
     });
 
     tile.addEventListener('dragleave', () => tile.classList.remove('is-drag-over'));
@@ -215,7 +211,7 @@ function renderTofuGrid() {
         const [moved] = simState.order.splice(from, 1);
         simState.order.splice(to, 0, moved);
         renderTofuGrid();
-        simToast(`↕ 已调整「${SIM_MODULES[moved].label}」顺序并同步`);
+        simToast(`↕ ${SIM_MODULES[moved].label}`);
       }
     });
   });
@@ -225,19 +221,19 @@ function renderTofuGrid() {
       e.stopPropagation();
       const [id, idx] = btn.dataset.splitAction.split(':');
       if (id === 'slice') {
-        const label = idx === '0' ? '已标注 6 个图标 (SVG) + 4 张位图 (1x PNG)' : '已一键清除选中节点导出标记';
-        simToast(`✂️ ${label}`);
-        updateSimCanvas(idx === '0' ? '切图标注完成' : '切图标记已清空', label);
+        const msg = idx === '0' ? 'SVG ×6 · 1x PNG ×4' : '导出标记已清空';
+        simToast(`✂️ ${msg}`);
+        updateSimCanvas(idx === '0' ? 'SLICE' : 'CLEARED', msg);
       } else if (id === 'lineheight') {
-        const label = idx === '0' ? '已将 18 个文本图层行高规范为 Auto' : '已将 18 个文本图层行高转为固定像素';
-        simToast(`📐 ${label}`);
-        updateSimCanvas('行高规范完成', label);
+        const msg = idx === '0' ? 'Line Height → Auto' : 'Line Height → px';
+        simToast(`📐 ${msg}`);
+        updateSimCanvas('LINE-HEIGHT', msg);
       }
     });
   });
 }
 
-// ---------- Bubble Content Templates ----------
+// ---------- Bubble Templates (Zero Explanatory Blurbs!) ----------
 function renderBubbleBody(id) {
   if (id === 'translate') {
     const isFrame = simState.translateMode === 'frame';
@@ -250,31 +246,19 @@ function renderBubbleBody(id) {
       ${isFrame ? `
         <div class="vb-route-card">
           <div class="vb-route-row">
-            <strong>出海常用（英 / 日 / 韩）</strong>
-            <span class="vb-pill-green">3 画板向右排列</span>
-          </div>
-          <div class="vb-meta-note">
-            <span>间距 40px · 命名规则 {locale}</span>
-            <span>支持一键撤回</span>
+            <strong>EN / JA / KO</strong>
+            <span class="vb-pill-green">+40px →</span>
           </div>
         </div>
       ` : `
         <div class="vb-chip-grid">
-          ${[
-            ['en', '英语'],
-            ['ja', '日语'],
-            ['ko', '韩语'],
-            ['de', '德语'],
-          ].map(([code, name]) => `
+          ${[['en', '英语'], ['ja', '日语'], ['ko', '韩语'], ['de', '德语']].map(([code, name]) => `
             <button class="vb-chip ${simState.translateLang === code ? 'is-active' : ''}" data-lang="${code}" type="button">${name}</button>
           `).join('')}
         </div>
       `}
-      <div class="vb-meta-note">
-        <span>已内嵌：编码锁定 · 富文本 · 智能大小写 · 防爆框</span>
-      </div>
       <button class="vb-btn-primary" id="sim-run-translate" type="button">
-        ${isFrame ? '一键生成 3 套多语言画板' : '立即翻译（当前 12 图层）'}
+        ${isFrame ? '批量生成 (3)' : '立即翻译'}
       </button>
     `;
   }
@@ -286,13 +270,9 @@ function renderBubbleBody(id) {
           <button class="vb-chip ${simState.fillPreset === key ? 'is-active' : ''}" data-fill-preset="${key}" type="button">${item.label}</button>
         `).join('')}
       </div>
-      <textarea class="vb-textarea" id="sim-fill-textarea" placeholder="直接输入或粘贴表格/逗号内容，自动智能分行…">${simState.fillText}</textarea>
-      <div class="vb-meta-note">
-        <span>自动智能分行 · 严格按画布左上→右下顺序</span>
-        <span>${simState.fillText.split('\n').filter(Boolean).length} 行</span>
-      </div>
+      <textarea class="vb-textarea" id="sim-fill-textarea">${simState.fillText}</textarea>
       <div class="vb-input-row">
-        <button class="vb-btn-primary" id="sim-run-fill" type="button">视觉序正序填充</button>
+        <button class="vb-btn-primary" id="sim-run-fill" type="button">正序填充</button>
         <button class="vb-btn-sub" id="sim-run-fill-rand" type="button">随机</button>
       </div>
     `;
@@ -309,16 +289,11 @@ function renderBubbleBody(id) {
       </div>
       <div class="vb-route-card">
         <div class="vb-route-row">
-          <span>图层面板序状态</span>
-          <span class="vb-pill-green">${simState.layersSorted ? '01 → 04 已理清' : '04 → 01 倒装乱序'}</span>
-        </div>
-        <div class="vb-meta-note">
-          <span>${tab === 'native' ? '支持 Match / $& / Number ↑↓ 实时预览' : tab === 'list' ? '按画布阅读序逐行对应重命名' : '自动走独立「图层 AI」路由识别语种'}</span>
+          <span style="font-family:var(--font-mono);">${simState.layersSorted ? '01 → 02 → 03 → 04' : '04 → 03 → 02 → 01'}</span>
+          <span class="vb-pill-green">${simState.layersSorted ? '✓ 对齐' : '倒装'}</span>
         </div>
       </div>
-      <div class="vb-input-row">
-        <button class="vb-btn-primary" id="sim-run-layers" type="button">${simState.layersSorted ? '已按画布正序对齐' : '一键按画布正序理清'}</button>
-      </div>
+      <button class="vb-btn-primary" id="sim-run-layers" type="button">一键正序理清</button>
     `;
   }
 
@@ -326,8 +301,8 @@ function renderBubbleBody(id) {
     return `
       <div class="vb-route-card">
         <div class="vb-route-row">
-          <span>TinyPNG 账号池</span>
-          <span class="vb-pill-green">2 Key 轮询 · 740/1000</span>
+          <span>TinyPNG</span>
+          <span class="vb-pill-green">740 / 1000</span>
         </div>
       </div>
       <div class="vb-seg" data-seg="compressFmt">
@@ -338,7 +313,7 @@ function renderBubbleBody(id) {
         <div class="vb-seg-thumb"></div>
         ${['1x', '2x', '3x'].map((sc) => `<button class="vb-seg-btn ${simState.compressScale === sc ? 'is-active' : ''}" data-val="${sc}" type="button">${sc}</button>`).join('')}
       </div>
-      <button class="vb-btn-primary" id="sim-run-compress" type="button">云端极速压缩导出 (${simState.compressFmt} ${simState.compressScale})</button>
+      <button class="vb-btn-primary" id="sim-run-compress" type="button">导出 (${simState.compressFmt} ${simState.compressScale})</button>
     `;
   }
 
@@ -346,16 +321,13 @@ function renderBubbleBody(id) {
     return `
       <div class="vb-route-card">
         <div class="vb-route-row">
-          <span>排列列数</span>
+          <span>列数</span>
           <div class="vb-chip-grid">
             ${[2, 3, 4].map((c) => `<button class="vb-chip ${simState.collageCols === c ? 'is-active' : ''}" data-cols="${c}" type="button">${c} 列</button>`).join('')}
           </div>
         </div>
-        <div class="vb-meta-note">
-          <span>高清拼图直写剪贴板，微信 / 飞书直接 ⌘+V</span>
-        </div>
       </div>
-      <button class="vb-btn-primary" id="sim-run-collage" type="button">生成拼图并写入剪贴板</button>
+      <button class="vb-btn-primary" id="sim-run-collage" type="button">拼图并复制 ⌘+V</button>
     `;
   }
 
@@ -363,19 +335,16 @@ function renderBubbleBody(id) {
     return `
       <div class="vb-seg" data-seg="colorScope">
         <div class="vb-seg-thumb"></div>
-        <button class="vb-seg-btn ${simState.colorScope === 'all' ? 'is-active' : ''}" data-val="all" type="button">全部色彩</button>
-        <button class="vb-seg-btn ${simState.colorScope === 'fill' ? 'is-active' : ''}" data-val="fill" type="button">仅填充</button>
-        <button class="vb-seg-btn ${simState.colorScope === 'stroke' ? 'is-active' : ''}" data-val="stroke" type="button">仅描边</button>
+        <button class="vb-seg-btn ${simState.colorScope === 'all' ? 'is-active' : ''}" data-val="all" type="button">全部</button>
+        <button class="vb-seg-btn ${simState.colorScope === 'fill' ? 'is-active' : ''}" data-val="fill" type="button">填充</button>
+        <button class="vb-seg-btn ${simState.colorScope === 'stroke' ? 'is-active' : ''}" data-val="stroke" type="button">描边</button>
       </div>
       <div class="vb-route-card">
         <div class="vb-route-row">
-          <span>色相偏移 (Hue)</span>
+          <span>Hue</span>
           <span style="font-family: var(--font-mono);">${simState.colorHue}°</span>
         </div>
         <input class="vb-slider" id="sim-hue-slider" type="range" min="0" max="360" value="${simState.colorHue}" />
-        <div class="vb-meta-note">
-          <span>免解组实时推演 · 默认保护黑白灰</span>
-        </div>
       </div>
     `;
   }
@@ -384,14 +353,11 @@ function renderBubbleBody(id) {
     return `
       <div class="vb-route-card">
         <div class="vb-route-row">
-          <span>每行列数</span>
-          <span style="font-family: var(--font-mono);">${simState.importCols} 列 · 间距 24px</span>
-        </div>
-        <div class="vb-meta-note">
-          <span>保留原始文件名 · 支持 SVG 原生矢量与 WebP</span>
+          <span style="font-family:var(--font-mono);">.SVG · .PNG · .WEBP</span>
+          <span class="vb-pill-green">5 列</span>
         </div>
       </div>
-      <button class="vb-btn-primary" id="sim-run-import" type="button">模拟批量导入 6 张本地素材</button>
+      <button class="vb-btn-primary" id="sim-run-import" type="button">导入素材 (6)</button>
     `;
   }
 
@@ -399,21 +365,16 @@ function renderBubbleBody(id) {
     return `
       <div class="vb-route-card">
         <div class="vb-route-row">
-          <strong>路由 1 · 翻译通道</strong>
-          <span class="vb-pill-green">官方免费极速</span>
+          <strong>翻译路由</strong>
+          <span class="vb-pill-green">官方免费</span>
         </div>
         <div class="vb-route-row">
-          <strong>路由 2 · 图层 AI</strong>
-          <span style="font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary);">DeepSeek（池内独立调用）</span>
+          <strong>图层 AI 路由</strong>
+          <span style="font-family:var(--font-mono); color:var(--text-secondary);">DeepSeek</span>
         </div>
-        <div class="vb-meta-note">
-          <span>1 个共享密钥池 + 2 条独立路由，互不抢占通道</span>
-        </div>
-      </div>
-      <div class="vb-route-card">
         <div class="vb-route-row">
-          <span>Figma 账号自动云同步</span>
-          <span class="vb-pill-green">已开启</span>
+          <strong>云同步</strong>
+          <span class="vb-pill-green">● ON</span>
         </div>
       </div>
     `;
@@ -422,7 +383,7 @@ function renderBubbleBody(id) {
   return '';
 }
 
-// ---------- 2D Container Morphing Bubble Controller ----------
+// ---------- 2D Container Morphing + FLIP Segmented Control ----------
 const _segPrevPos = new Map();
 
 function captureSegPositions(container) {
@@ -434,12 +395,12 @@ function captureSegPositions(container) {
   });
 }
 
-function positionSegThumbs(container) {
-  container.querySelectorAll('.vb-seg').forEach((seg) => {
-    const thumb = seg.querySelector('.vb-seg-thumb');
-    const active = seg.querySelector('.vb-seg-btn.is-active');
+function positionSegThumbs(container, selector = '.vb-seg') {
+  container.querySelectorAll(selector).forEach((seg) => {
+    const thumb = seg.querySelector('.vb-seg-thumb, .ex-seg-thumb');
+    const active = seg.querySelector('.vb-seg-btn.is-active, .ex-seg-btn.is-active');
     if (!thumb || !active) return;
-    const key = seg.dataset.seg;
+    const key = seg.dataset.seg || seg.dataset.exSeg;
     const targetLeft = active.offsetLeft - 2;
     const targetWidth = active.offsetWidth;
     const prev = key ? _segPrevPos.get(key) : null;
@@ -468,10 +429,8 @@ function syncBubbleHeight() {
 
 function lockBubble() {
   simState.locked = true;
-  const bubble = document.getElementById('sim-bubble');
-  const backdrop = document.getElementById('sim-bubble-backdrop');
-  if (bubble) bubble.classList.add('is-locked');
-  if (backdrop) backdrop.classList.add('is-locked');
+  document.getElementById('sim-bubble')?.classList.add('is-locked');
+  document.getElementById('sim-bubble-backdrop')?.classList.add('is-locked');
 }
 
 function openBubble(id, anchorEl, lockImmediately) {
@@ -486,12 +445,10 @@ function openBubble(id, anchorEl, lockImmediately) {
   simState.openId = id;
   if (lockImmediately) lockBubble();
 
-  // Highlight active tofu tile
   document.querySelectorAll('.vb-tofu').forEach((el) => {
     el.classList.toggle('is-active', el.dataset.mod === id);
   });
 
-  // Width calculation (2D container morphing)
   captureSegPositions(inner);
   const targetWidth = Math.min(mod.getWidth(simState), sim.clientWidth - 24);
   bubble.style.width = `${targetWidth}px`;
@@ -501,21 +458,19 @@ function openBubble(id, anchorEl, lockImmediately) {
       <div class="vb-bubble-title">
         <span>${SIM_ICONS[id] || SIM_ICONS.settings}</span>
         <span>${mod.title}</span>
-        <span class="vb-lock-dot" title="已操作锁窗 · 点击空白处关闭"></span>
+        <span class="vb-lock-dot"></span>
       </div>
-      <button class="vb-icon-btn" id="sim-bubble-close" type="button" title="关闭浮窗">${SIM_ICONS.close}</button>
+      <button class="vb-icon-btn" id="sim-bubble-close" type="button">${SIM_ICONS.close}</button>
     </div>
     <div class="vb-bubble-body">
       ${renderBubbleBody(id)}
     </div>
   `;
 
-  // Bind controls inside bubble
   bindBubbleInteractions(id, inner);
 
-  // Measure height and position intelligently inside simulator viewport
   requestAnimationFrame(() => {
-    positionSegThumbs(inner);
+    positionSegThumbs(inner, '.vb-seg');
     syncBubbleHeight();
 
     const simRect = sim.getBoundingClientRect();
@@ -525,13 +480,9 @@ function openBubble(id, anchorEl, lockImmediately) {
       const aRect = anchorEl.getBoundingClientRect();
       const belowTop = (aRect.bottom - simRect.top) + 8;
       const aboveTop = (aRect.top - simRect.top) - bubbleH - 8;
-      if (belowTop + bubbleH <= sim.clientHeight - 44) {
-        top = belowTop;
-      } else if (aboveTop >= 42) {
-        top = aboveTop;
-      } else {
-        top = Math.max(42, sim.clientHeight - 44 - bubbleH);
-      }
+      if (belowTop + bubbleH <= sim.clientHeight - 44) top = belowTop;
+      else if (aboveTop >= 42) top = aboveTop;
+      else top = Math.max(42, sim.clientHeight - 44 - bubbleH);
     } else if (id === 'settings') {
       top = 44;
     }
@@ -542,18 +493,15 @@ function openBubble(id, anchorEl, lockImmediately) {
 }
 
 function bindBubbleInteractions(id, inner) {
-  const closeBtn = inner.querySelector('#sim-bubble-close');
-  if (closeBtn) closeBtn.addEventListener('click', closeBubble);
+  inner.querySelector('#sim-bubble-close')?.addEventListener('click', closeBubble);
 
-  // FLIP Segmented Controls (trigger 2D container morphing on switch!)
   inner.querySelectorAll('.vb-seg').forEach((seg) => {
     const key = seg.dataset.seg;
     seg.querySelectorAll('.vb-seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         lockBubble();
         simState[key] = btn.dataset.val;
-        const anchor = document.querySelector(`.vb-tofu[data-mod="${id}"]`);
-        openBubble(id, anchor, true);
+        openBubble(id, document.querySelector(`.vb-tofu[data-mod="${id}"]`), true);
       });
     });
   });
@@ -566,23 +514,20 @@ function bindBubbleInteractions(id, inner) {
         openBubble('translate', document.querySelector('.vb-tofu[data-mod="translate"]'), true);
       });
     });
-    const runBtn = inner.querySelector('#sim-run-translate');
-    if (runBtn) {
-      runBtn.addEventListener('click', () => {
-        if (simState.translateMode === 'frame') {
-          runEdgeProgress('批量克隆并翻译 3 套画板…', () => {
-            updateSimCanvas('已生成 3 套画板', 'EN / JA / KO 画板向右排布完成，可一键撤回');
-            simToast('✨ 已生成 3 套多语言画板并自动居中聚焦');
-          });
-        } else {
-          const preview = LANG_PREVIEWS[simState.translateLang] || LANG_PREVIEWS.en;
-          runEdgeProgress('富文本保真翻译中…', () => {
-            updateSimCanvas(preview.tag, preview.html);
-            simToast('✅ 翻译完成 · 编码 CH001 与富文本样式已锁定');
-          });
-        }
-      });
-    }
+    inner.querySelector('#sim-run-translate')?.addEventListener('click', () => {
+      if (simState.translateMode === 'frame') {
+        runEdgeProgress('3 FRAMES', () => {
+          updateSimCanvas('3 FRAMES', 'EN / JA / KO ✓');
+          simToast('✨ 3 套多语言画板已生成');
+        });
+      } else {
+        const preview = LANG_PREVIEWS[simState.translateLang] || LANG_PREVIEWS.en;
+        runEdgeProgress('TRANSLATING', () => {
+          updateSimCanvas(preview.tag, preview.html);
+          simToast('✅ CH001 · 富文本已锁定');
+        });
+      }
+    });
   }
 
   if (id === 'fill') {
@@ -596,55 +541,44 @@ function bindBubbleInteractions(id, inner) {
       });
     });
     const ta = inner.querySelector('#sim-fill-textarea');
-    if (ta) {
-      ta.addEventListener('input', () => {
-        lockBubble();
-        // Auto smart-split on comma/tab paste
-        let val = ta.value;
-        if (/[,\t，、]/.test(val) && !val.includes('\n')) {
-          val = val.split(/[\t,，、]+/).map((s) => s.trim()).filter(Boolean).join('\n');
-          ta.value = val;
-          simToast('✨ 已自动智能分行');
-        }
-        simState.fillText = val;
-      });
-    }
-    const runFill = inner.querySelector('#sim-run-fill');
-    const runRand = inner.querySelector('#sim-run-fill-rand');
-    const doFill = (modeLabel) => {
+    ta?.addEventListener('input', () => {
       lockBubble();
-      const firstLine = (simState.fillText.split('\n').filter(Boolean)[0] || '中文简体-zh-CN');
-      updateSimCanvas(`已${modeLabel}填充`, `首行注入：<strong>${firstLine}</strong>（按画布视觉序）`);
-      simToast(`✏️ 已按画布阅读序完成${modeLabel}填充`);
+      let val = ta.value;
+      if (/[,\t，、]/.test(val) && !val.includes('\n')) {
+        val = val.split(/[\t,，、]+/).map((s) => s.trim()).filter(Boolean).join('\n');
+        ta.value = val;
+        simToast('✨ 已自动分行');
+      }
+      simState.fillText = val;
+    });
+    const doFill = (tag) => {
+      lockBubble();
+      const firstLine = simState.fillText.split('\n').filter(Boolean)[0] || 'zh-CN';
+      updateSimCanvas(tag, `<strong>${firstLine}</strong> → 视觉序填充 ✓`);
+      simToast(`✏️ ${tag} ✓`);
     };
-    if (runFill) runFill.addEventListener('click', () => doFill('正序'));
-    if (runRand) runRand.addEventListener('click', () => doFill('随机'));
+    inner.querySelector('#sim-run-fill')?.addEventListener('click', () => doFill('正序'));
+    inner.querySelector('#sim-run-fill-rand')?.addEventListener('click', () => doFill('随机'));
   }
 
   if (id === 'layers') {
-    const runBtn = inner.querySelector('#sim-run-layers');
-    if (runBtn) {
-      runBtn.addEventListener('click', () => {
-        runEdgeProgress('分批理清图层面板顺序…', () => {
-          simState.layersSorted = true;
-          updateSimCanvas('图层序已对齐', '基础棋盘01 → 02 → 03 → 04（零崩溃）');
-          simToast('🗂️ 图层面板已按画布视觉网格正序理清');
-          openBubble('layers', document.querySelector('.vb-tofu[data-mod="layers"]'), true);
-        });
+    inner.querySelector('#sim-run-layers')?.addEventListener('click', () => {
+      runEdgeProgress('SORTING', () => {
+        simState.layersSorted = true;
+        updateSimCanvas('ALIGNED', '01 → 02 → 03 → 04 ✓');
+        simToast('🗂️ 图层序已对齐');
+        openBubble('layers', document.querySelector('.vb-tofu[data-mod="layers"]'), true);
       });
-    }
+    });
   }
 
   if (id === 'compress') {
-    const runBtn = inner.querySelector('#sim-run-compress');
-    if (runBtn) {
-      runBtn.addEventListener('click', () => {
-        runEdgeProgress(`TinyPNG 压缩导出 ${simState.compressFmt}…`, () => {
-          updateSimCanvas('压缩完成 · 减重 73%', `8 张切图导出为 ${simState.compressFmt} ${simState.compressScale}（2.4MB → 640KB）`);
-          simToast('📦 TinyPNG 压缩导出完成，体积减少 73%');
-        });
+    inner.querySelector('#sim-run-compress')?.addEventListener('click', () => {
+      runEdgeProgress('TINYPNG', () => {
+        updateSimCanvas('-73%', `${simState.compressFmt} ${simState.compressScale} · 2.4MB → 640KB`);
+        simToast('📦 体积减少 73%');
       });
-    }
+    });
   }
 
   if (id === 'collage') {
@@ -655,42 +589,34 @@ function bindBubbleInteractions(id, inner) {
         openBubble('collage', document.querySelector('.vb-tofu[data-mod="collage"]'), true);
       });
     });
-    const runBtn = inner.querySelector('#sim-run-collage');
-    if (runBtn) {
-      runBtn.addEventListener('click', () => {
-        runEdgeProgress(`拼接 ${simState.collageCols} 列高清长图…`, () => {
-          updateSimCanvas('拼图已写入剪贴板', `${simState.collageCols} 列高清画布拼图就绪，可 ⌘+V 直发群聊`);
-          simToast('📋 高清拼图已复制到剪贴板');
-        });
+    inner.querySelector('#sim-run-collage')?.addEventListener('click', () => {
+      runEdgeProgress('COLLAGE', () => {
+        updateSimCanvas('COPIED', `${simState.collageCols} 列拼图已复制 ⌘+V`);
+        simToast('📋 已写入剪贴板');
       });
-    }
+    });
   }
 
   if (id === 'color') {
     const slider = inner.querySelector('#sim-hue-slider');
-    if (slider) {
-      slider.addEventListener('input', () => {
-        lockBubble();
-        simState.colorHue = Number(slider.value);
-        const chip = document.getElementById('sim-preview-chip');
-        if (chip) chip.style.backgroundColor = `hsl(${simState.colorHue}, 86%, 58%)`;
-        const valSpan = slider.previousElementSibling?.querySelector('span:last-child');
-        if (valSpan) valSpan.textContent = `${simState.colorHue}°`;
-        updateSimCanvas(`全局调色 · Hue ${simState.colorHue}°`, `实时调色已应用（黑白灰受保护）`);
-      });
-    }
+    slider?.addEventListener('input', () => {
+      lockBubble();
+      simState.colorHue = Number(slider.value);
+      const chip = document.getElementById('sim-preview-chip');
+      if (chip) chip.style.backgroundColor = `hsl(${simState.colorHue}, 86%, 58%)`;
+      const valSpan = slider.previousElementSibling?.querySelector('span:last-child');
+      if (valSpan) valSpan.textContent = `${simState.colorHue}°`;
+      updateSimCanvas(`HUE ${simState.colorHue}°`, 'HSL 实时调色 ✓');
+    });
   }
 
   if (id === 'import') {
-    const runBtn = inner.querySelector('#sim-run-import');
-    if (runBtn) {
-      runBtn.addEventListener('click', () => {
-        runEdgeProgress('按 5 列网格导入本地素材…', () => {
-          updateSimCanvas('已导入 6 张素材', '已保留原始文件名，SVG 自动以原生矢量上板');
-          simToast('📥 6 张本地素材已按网格铺板并保留原名');
-        });
+    inner.querySelector('#sim-run-import')?.addEventListener('click', () => {
+      runEdgeProgress('IMPORTING', () => {
+        updateSimCanvas('IMPORTED', '6 张素材 · 保留原名 ✓');
+        simToast('📥 批量导入完成');
       });
-    }
+    });
   }
 }
 
@@ -707,14 +633,156 @@ function closeBubble() {
   simState.openId = null;
   simState.locked = false;
 
-  const bubble = document.getElementById('sim-bubble');
-  const backdrop = document.getElementById('sim-bubble-backdrop');
-  if (bubble) bubble.classList.remove('is-open', 'is-locked');
-  if (backdrop) backdrop.classList.remove('is-locked');
+  document.getElementById('sim-bubble')?.classList.remove('is-open', 'is-locked');
+  document.getElementById('sim-bubble-backdrop')?.classList.remove('is-locked');
   document.querySelectorAll('.vb-tofu').forEach((el) => el.classList.remove('is-active'));
 }
 
-// ---------- Theme Sync (Website + Simulator) ----------
+// ---------- 4 Interactive Exhibits Controller ----------
+function initExhibits() {
+  // Position all exhibit FLIP segmented thumbs
+  positionSegThumbs(document, '.ex-seg');
+
+  // Exhibit 1: Translation Diff
+  const diffSeg = document.getElementById('ex-diff-seg');
+  const diffLabel = document.getElementById('ex-diff-label');
+  const diffLine = document.getElementById('ex-diff-line');
+  const diffPills = document.getElementById('ex-diff-pills');
+
+  const DIFF_VIEWS = {
+    src: {
+      label: 'Frame / 中文原稿',
+      line: `渠道代码：<span class="hl-code">CH001</span> · <span class="hl-amber">会员专享</span> <span class="hl-big">50% 折扣</span> · <u>登录/注册</u>`,
+      pills: `<span class="guard-pill">原稿基准</span>`,
+    },
+    bad: {
+      label: 'Frame / 普通翻译插件 ✕',
+      line: `<span class="hl-muted">channel code: <span class="hl-bad">ch001</span> · exclusive member benefit 50% discount · login/register</span>`,
+      pills: `<span class="guard-pill is-bad">✕ 编码小写</span><span class="guard-pill is-bad">✕ 富文本丢失</span><span class="guard-pill is-bad">✕ 按钮爆框</span>`,
+    },
+    good: {
+      label: 'Frame / VolcBox v2.0 ✓',
+      line: `Channel Code: <span class="hl-code">CH001</span> · <span class="hl-amber">Member</span> <span class="hl-big">50% OFF</span> · <u>Login/Register</u>`,
+      pills: `<span class="guard-pill">✓ 编码锁定</span><span class="guard-pill">✓ 富文本</span><span class="guard-pill">✓ 大小写</span><span class="guard-pill">✓ 防爆框</span>`,
+    },
+  };
+
+  diffSeg?.querySelectorAll('.ex-seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      diffSeg.querySelectorAll('.ex-seg-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      positionSegThumbs(diffSeg.parentElement, '.ex-seg');
+      const v = DIFF_VIEWS[btn.dataset.val];
+      if (v) {
+        diffLabel.textContent = v.label;
+        diffLine.innerHTML = v.line;
+        diffPills.innerHTML = v.pills;
+      }
+    });
+  });
+
+  // Exhibit 2: 1 Pool + 2 Routes
+  const routeSeg = document.getElementById('ex-route-seg');
+  const routeTr = document.getElementById('ex-route-tr');
+  const poolChips = document.getElementById('ex-pool-chips');
+
+  routeSeg?.querySelectorAll('.ex-seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      routeSeg.querySelectorAll('.ex-seg-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      positionSegThumbs(routeSeg.parentElement, '.ex-seg');
+      const isLlm = btn.dataset.val === 'llm';
+      if (routeTr) {
+        routeTr.innerHTML = isLlm ? `<span style="color:var(--accent);">✦ OpenAI GPT-4o</span>` : `⚡ 官方免费极速`;
+      }
+      if (poolChips) {
+        const chips = poolChips.querySelectorAll('.pool-chip');
+        chips[1]?.classList.toggle('is-lit', isLlm);
+      }
+    });
+  });
+
+  // Exhibit 3: Interactive Layer Sort
+  const sortBtn = document.getElementById('ex-sort-btn');
+  const stack = document.getElementById('ex-layer-stack');
+  let exSorted = false;
+
+  sortBtn?.addEventListener('click', () => {
+    exSorted = !exSorted;
+    sortBtn.textContent = exSorted ? '重置演示' : '一键正序理清';
+    const nums = exSorted ? ['01', '02', '03', '04'] : ['04', '03', '02', '01'];
+    if (stack) {
+      stack.innerHTML = nums.map((n) => `
+        <div class="mini-layer-row ${exSorted ? 'is-good' : 'is-bad'}">
+          <span>基础棋盘 ${n}</span>
+          <span>${exSorted ? '✓' : '✕'}</span>
+        </div>
+      `).join('');
+    }
+  });
+
+  // Exhibit 4: 2D Container Morphing Lab
+  const morphSeg = document.getElementById('ex-morph-seg');
+  const morphBox = document.getElementById('ex-morph-box');
+  const morphName = document.getElementById('ex-morph-name');
+  const morphDim = document.getElementById('ex-morph-dim');
+  const morphBars = document.getElementById('ex-morph-bars');
+
+  const MORPH_SPECS = {
+    translate: { w: 248, h: 112, name: '多语言翻译', dim: '318 × 192', bars: [100, 72, 88] },
+    fill:      { w: 292, h: 140, name: '数据填充',   dim: '352 × 238', bars: [100, 92, 84, 66] },
+    color:     { w: 214, h: 94,  name: '全局调色',   dim: '298 × 168', bars: [100, 58] },
+  };
+
+  morphSeg?.querySelectorAll('.ex-seg-btn').forEach((btn) => {
+    const activate = () => {
+      morphSeg.querySelectorAll('.ex-seg-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      positionSegThumbs(morphSeg.parentElement, '.ex-seg');
+      const spec = MORPH_SPECS[btn.dataset.val];
+      if (spec && morphBox) {
+        morphBox.style.width = `${spec.w}px`;
+        morphBox.style.height = `${spec.h}px`;
+        if (morphName) morphName.textContent = spec.name;
+        if (morphDim) morphDim.textContent = spec.dim;
+        if (morphBars) {
+          morphBars.innerHTML = spec.bars.map((w) => `<div class="morph-bar" style="width:${w}%;"></div>`).join('');
+        }
+      }
+    };
+    btn.addEventListener('click', activate);
+    btn.addEventListener('mouseenter', activate);
+  });
+
+  // Section 3: Clicking any of the 10 visual module cards launches it in Hero Simulator!
+  document.querySelectorAll('[data-launch-mod]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const modId = card.dataset.launchMod;
+      const simEl = document.getElementById('simulator');
+      simEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        const mod = SIM_MODULES[modId];
+        const tile = document.querySelector(`.vb-tofu[data-mod="${modId}"]`);
+        if (!mod || !tile) return;
+        simState.interacted = true;
+        document.querySelectorAll('.has-beacon').forEach((el) => el.classList.remove('has-beacon'));
+        if (mod.kind === 'bubble') {
+          openBubble(modId, tile, true);
+        } else if (mod.kind === 'split') {
+          closeBubble();
+          tile.classList.add('is-active');
+          setTimeout(() => tile.classList.remove('is-active'), 1600);
+        } else {
+          tile.click();
+        }
+      }, 420);
+    });
+  });
+
+  window.addEventListener('resize', () => positionSegThumbs(document, '.ex-seg'));
+}
+
+// ---------- Theme Sync ----------
 function applySiteTheme(theme) {
   document.documentElement.setAttribute('data-site-theme', theme);
   const icon = document.getElementById('site-theme-icon');
@@ -730,65 +798,40 @@ function applySimTheme(theme) {
   if (btn) btn.innerHTML = theme === 'dark' ? SIM_ICONS.sun : SIM_ICONS.moon;
 }
 
-// ---------- FAQ Accordion ----------
-function toggleFaq(btn) {
-  const item = btn.closest('.faq-item');
-  const isOpen = item.classList.contains('active');
-  document.querySelectorAll('.faq-item').forEach((el) => el.classList.remove('active'));
-  if (!isOpen) item.classList.add('active');
-}
-window.toggleFaq = toggleFaq;
-
 // ---------- Bootstrap ----------
 document.addEventListener('DOMContentLoaded', () => {
   renderTofuGrid();
+  initExhibits();
 
   const bubble = document.getElementById('sim-bubble');
   const backdrop = document.getElementById('sim-bubble-backdrop');
-  const settingsBtn = document.getElementById('sim-settings-btn');
-  const simThemeBtn = document.getElementById('sim-theme-btn');
-  const siteThemeBtn = document.getElementById('site-theme-toggle');
 
-  if (bubble) {
-    bubble.addEventListener('mouseenter', () => clearTimeout(simState.closeTimer));
-    bubble.addEventListener('mouseleave', () => {
-      if (!simState.locked) scheduleCloseBubble();
-    });
-  }
+  bubble?.addEventListener('mouseenter', () => clearTimeout(simState.closeTimer));
+  bubble?.addEventListener('mouseleave', () => {
+    if (!simState.locked) scheduleCloseBubble();
+  });
 
-  if (backdrop) {
-    backdrop.addEventListener('click', closeBubble);
-  }
+  backdrop?.addEventListener('click', closeBubble);
 
-  if (settingsBtn) {
-    settingsBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (simState.openId === 'settings') {
-        closeBubble();
-      } else {
-        openBubble('settings', settingsBtn, true);
-      }
-    });
-  }
+  document.getElementById('sim-settings-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (simState.openId === 'settings') closeBubble();
+    else openBubble('settings', e.currentTarget, true);
+  });
 
-  if (simThemeBtn) {
-    simThemeBtn.addEventListener('click', () => {
-      applySimTheme(simState.theme === 'dark' ? 'light' : 'dark');
-    });
-  }
+  document.getElementById('sim-theme-btn')?.addEventListener('click', () => {
+    applySimTheme(simState.theme === 'dark' ? 'light' : 'dark');
+  });
 
-  if (siteThemeBtn) {
-    siteThemeBtn.addEventListener('click', () => {
-      const curr = document.documentElement.getAttribute('data-site-theme') || 'dark';
-      applySiteTheme(curr === 'dark' ? 'light' : 'dark');
-    });
-  }
+  document.getElementById('site-theme-toggle')?.addEventListener('click', () => {
+    const curr = document.documentElement.getAttribute('data-site-theme') || 'dark';
+    applySiteTheme(curr === 'dark' ? 'light' : 'dark');
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && simState.openId) closeBubble();
   });
 
-  // Smooth scroll for anchor links
   document.querySelectorAll('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const target = document.querySelector(a.getAttribute('href'));

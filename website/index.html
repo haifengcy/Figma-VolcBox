@@ -3,24 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VolcBox v2.0 — 极简豆腐块 · 悬停即用的 Figma 全能工具箱</title>
-  <meta name="description" content="VolcBox v2.0 全量重构：极简灰度单屏 10 大豆腐块 + 灵动岛式 2D 容器形变悬停浮窗。覆盖多语言翻译、智能数据填充、百图层理序、TinyPNG 账号池压缩、智能切图、画布拼图、全局调色与跨设备云同步。">
-  <meta name="keywords" content="Figma, Figma Plugin, VolcBox, AI翻译, TinyPNG压缩, 出海设计, 数据填充, 图层理序, Figma插件, 设计提效">
-
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="VolcBox v2.0 — 极简豆腐块 · 悬停即用的 Figma 全能工具箱">
-  <meta property="og:description" content="告别反复进出二级页：单屏 10 大豆腐块 + 2D 容器形变悬停浮窗 + AI 共享密钥池双路由。开源免费，开箱即用。">
-
+  <title>VolcBox v2.0 — 一屏豆腐块 · 悬停即用的 Figma 工具箱</title>
+  <meta name="description" content="VolcBox v2.0 Figma 插件：单屏 10 大豆腐块、2D 容器形变浮窗、富文本与编码保真翻译、AI 共享密钥池双路由、百图层防崩理序。">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23111215%22/><text x=%2250%25%22 y=%2272%25%22 text-anchor=%22middle%22 font-size=%2264%22>🌋</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Architectural Dot Backdrop -->
   <div class="bg-canvas-grid" aria-hidden="true"></div>
   <div class="bg-top-glow" aria-hidden="true"></div>
 
-  <!-- Navigation Bar -->
+  <!-- Navbar -->
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="#" class="logo-link">
@@ -32,85 +25,93 @@
 
       <nav aria-label="主导航">
         <ul class="nav-links">
-          <li><a href="#highlights" class="nav-link">v2.0 革新</a></li>
+          <li><a href="#highlights" class="nav-link">核心交互</a></li>
           <li><a href="#modules" class="nav-link">10 大工具</a></li>
-          <li><a href="#changelog" class="nav-link">版本动态</a></li>
-          <li><a href="#install" class="nav-link">安装指南</a></li>
-          <li><a href="#faq" class="nav-link">常见问题</a></li>
+          <li><a href="#changelog" class="nav-link">v2.0 升级</a></li>
+          <li><a href="#install" class="nav-link">安装</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <button class="site-theme-btn" id="site-theme-toggle" type="button" title="切换官网深色 / 浅色外观" aria-label="切换深浅色主题">
+        <button class="site-theme-btn" id="site-theme-toggle" type="button" aria-label="切换深浅色主题">
           <svg id="site-theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
-        <a href="https://github.com/haifengcy/Figma-VolcBox" target="_blank" rel="noopener" class="btn btn-secondary" title="前往 GitHub 仓库">
+        <a href="https://github.com/haifengcy/Figma-VolcBox" target="_blank" rel="noopener" class="btn btn-secondary">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
           <span>GitHub</span>
         </a>
-        <a href="VolcBox_v2.0.0.zip" download="VolcBox_v2.0.0.zip" class="btn btn-primary" title="直接下载插件安装包">
+        <a href="VolcBox_v2.0.0.zip" download="VolcBox_v2.0.0.zip" class="btn btn-primary">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>下载插件</span>
+          <span>下载</span>
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero-section">
+  <!-- Hero: Visual Headline + Live VolcBox v2.0 Simulator -->
+  <section class="hero-section" id="simulator">
     <div class="container">
       <div class="hero-grid">
-        <!-- Left Copy -->
         <div class="hero-copy">
           <div class="hero-pill">
             <span class="pulse-dot"></span>
-            <span>v2.0.0 全面重构 · 开源免费 · 零跳转心流</span>
+            <span>FIGMA PLUGIN · MIT · FREE</span>
           </div>
 
           <h1 class="hero-title">
-            把 10 个高频痛点<br>
-            收进一屏<span class="hero-title-accent">极简豆腐块</span>
+            一屏豆腐块<br>
+            <span class="hero-title-accent">悬停即出活</span>
           </h1>
 
-          <p class="hero-subtitle">
-            彻底告别反复点进二级页再点返回的割裂。鼠标悬停即以灵动岛式 2D 容器形变平滑展开浮窗，操作后自动锁窗、点空白关闭；覆盖多语言翻译、智能数据填充、百图层理序、TinyPNG 压缩与全局调色，把几十分钟的脏活累活压缩到 10 秒钟。
-          </p>
+          <div class="hero-chips">
+            <span class="hero-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              2D 容器形变
+            </span>
+            <span class="hero-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+              100+ 语种保真
+            </span>
+            <span class="hero-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4"/></svg>
+              AI 双路由解耦
+            </span>
+            <span class="hero-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              账号云同步
+            </span>
+          </div>
 
           <div class="hero-cta-group">
             <a href="VolcBox_v2.0.0.zip" download="VolcBox_v2.0.0.zip" class="btn btn-primary btn-lg">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>下载安装包 (v2.0.0.zip)</span>
+              <span>下载 VolcBox (v2.0.0.zip)</span>
             </a>
             <a href="https://github.com/haifengcy/Figma-VolcBox" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-              <span>查看 GitHub 源码</span>
+              <span>GitHub</span>
             </a>
           </div>
 
-          <div class="hero-metrics">
-            <div class="metric-item">
-              <span class="metric-val">10 块</span>
-              <span class="metric-label">一屏直达 · 零功能丢失</span>
+          <div class="hero-kpi-strip">
+            <div class="kpi-box">
+              <span class="kpi-num">10</span>
+              <span class="kpi-tag">单屏工具</span>
             </div>
-            <div class="metric-item">
-              <span class="metric-val">100+ 语种</span>
-              <span class="metric-label">4 重内嵌保护 · 富文本保真</span>
+            <div class="kpi-box">
+              <span class="kpi-num">0</span>
+              <span class="kpi-tag">二级跳转</span>
             </div>
-            <div class="metric-item">
-              <span class="metric-val">1 池 2 路由</span>
-              <span class="metric-label">翻译与图层 AI 彻底解耦</span>
+            <div class="kpi-box">
+              <span class="kpi-num">100+</span>
+              <span class="kpi-tag">支持语种</span>
             </div>
           </div>
         </div>
 
-        <!-- Right Interactive VolcBox v2.0 Simulator -->
+        <!-- Live Interactive VolcBox v2.0 Simulator -->
         <div class="hero-stage">
-          <div class="stage-hint">
-            <span>实机交互体验：<strong>悬停豆腐块</strong>看 2D 形变 · <strong>拖拽</strong>可排顺序 · <strong>操作后自动锁窗</strong></span>
-          </div>
-
-          <div class="vb-sim" id="vb-simulator" role="region" aria-label="VolcBox v2.0 交互模拟器">
-            <!-- Figma Window Bar -->
+          <div class="vb-sim" id="vb-simulator" role="region" aria-label="VolcBox v2.0 实机交互">
             <div class="vb-win-header">
               <div class="vb-win-left">
                 <div class="vb-win-dots" aria-hidden="true">
@@ -119,50 +120,42 @@
                   <span class="vb-dot vb-dot-g"></span>
                 </div>
                 <span class="vb-win-title">VolcBox</span>
-                <span class="vb-win-tag">v2.0 实机预览</span>
+                <span class="vb-win-live">● LIVE</span>
               </div>
               <div class="vb-win-actions">
-                <button class="vb-icon-btn" id="sim-theme-btn" type="button" title="切换插件深色 / 浅色模式">
+                <button class="vb-icon-btn" id="sim-theme-btn" type="button" aria-label="切换插件深浅主题">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
                 </button>
-                <button class="vb-icon-btn" id="sim-settings-btn" type="button" title="偏好与 AI 双路由设置">
+                <button class="vb-icon-btn" id="sim-settings-btn" type="button" aria-label="设置">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
             </div>
 
-            <!-- Tofu Grid + Simulated Canvas Node -->
             <div class="vb-grid-stage" id="sim-grid-stage">
-              <div class="vb-tofu-grid" id="sim-tofu-grid">
-                <!-- Rendered by main.js -->
-              </div>
+              <div class="vb-tofu-grid" id="sim-tofu-grid"></div>
 
-              <!-- Mini Live Canvas Feedback Strip -->
               <div class="vb-canvas-mini">
                 <div class="vb-canvas-head">
-                  <span>模拟画布实时联动</span>
-                  <span class="vb-canvas-pill" id="sim-canvas-tag">原稿 · 中文</span>
+                  <span>FIGMA CANVAS</span>
+                  <span class="vb-canvas-pill" id="sim-canvas-tag">CN</span>
                 </div>
                 <div class="vb-canvas-preview" id="sim-canvas-preview">
                   <div class="vb-preview-text" id="sim-preview-text">
-                    渠道代码：<span class="vb-preview-code">CH001</span> · 会员立减 <strong>50%</strong>
+                    渠道代码：<span class="vb-preview-code">CH001</span> · <strong>50% OFF</strong>
                   </div>
-                  <div class="vb-preview-chip" id="sim-preview-chip" title="调色联动色块"></div>
+                  <div class="vb-preview-chip" id="sim-preview-chip"></div>
                 </div>
               </div>
             </div>
 
-            <!-- Backdrop for locked floating bubble -->
             <div class="vb-bubble-backdrop" id="sim-bubble-backdrop"></div>
 
-            <!-- 2D Container Morphing Floating Bubble -->
             <div class="vb-bubble" id="sim-bubble">
-              <div class="vb-bubble-inner" id="sim-bubble-inner">
-                <!-- Rendered by main.js -->
-              </div>
+              <div class="vb-bubble-inner" id="sim-bubble-inner"></div>
               <div class="vb-edge-progress" id="sim-edge-progress">
                 <div class="vb-edge-progress-inner">
-                  <span id="sim-edge-label">处理中…</span>
+                  <span id="sim-edge-label"></span>
                   <span id="sim-edge-pct" style="font-family: var(--font-mono);">0%</span>
                 </div>
                 <div class="vb-edge-bar-track">
@@ -171,14 +164,12 @@
               </div>
             </div>
 
-            <!-- Simulator Toast -->
             <div class="vb-toast" id="sim-toast"></div>
 
-            <!-- Plugin Bottom Bar (Preserves #plugin-version for switch-account.js) -->
             <div class="vb-footer">
               <div class="vb-sel-badge">
                 <span class="vb-sel-dot"></span>
-                <span>已选 12 个图层（4 个画板）</span>
+                <span>12 LAYERS · 4 FRAMES</span>
               </div>
               <div class="vb-footer-right">
                 <span>VolcBox <span id="plugin-version">v2.0.0</span></span>
@@ -190,132 +181,143 @@
     </div>
   </section>
 
-  <!-- Section 2: v2.0 Core Architectural & UX Breakthroughs -->
+  <!-- Section 2: 4 Interactive Visual Exhibits (ZERO Prose!) -->
   <section id="highlights" class="section">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Why v2.0</span>
-        <h2 class="section-title">不是堆更多开关，而是把心流磨到顺手</h2>
-        <p class="section-desc">面向真实出海与高频视觉交付场景的四大底层重构：交互零跳转、保护全内嵌、AI 路由解耦、大画板压测不崩溃。</p>
+      <div class="section-head-row">
+        <div>
+          <span class="section-tag">INTERACTIVE SPECS</span>
+          <h2 class="section-title">核心能力 · 亲手试</h2>
+        </div>
       </div>
 
       <div class="bento-grid">
-        <!-- Bento 1: Translation 4 Built-in Guards -->
-        <div class="bento-card col-7">
-          <div>
-            <div class="bento-kicker">01 · TRANSLATION FIDELITY</div>
-            <h3 class="bento-title">4 重翻译保护全部内嵌常驻，告别繁杂复选框</h3>
-            <p class="bento-desc">
-              编码大小写保护、富文本 1:1 保真、标点分界智能大小写与算法简化防爆框默认全部生效；再也不用在翻译前反复核对 4 个开关，也不用低头去插件底栏找进度条。
-            </p>
+        <!-- Exhibit 1: Translation Rich-Text & Code Lock Diff -->
+        <div class="exhibit-card col-7">
+          <div class="exhibit-head">
+            <h3 class="exhibit-title">翻译 4 重内嵌保护</h3>
+            <div class="ex-seg" id="ex-diff-seg" data-ex-seg="diff">
+              <div class="ex-seg-thumb"></div>
+              <button class="ex-seg-btn" data-val="src" type="button">原稿</button>
+              <button class="ex-seg-btn" data-val="bad" type="button">普通插件 ✕</button>
+              <button class="ex-seg-btn is-active" data-val="good" type="button">VolcBox ✓</button>
+            </div>
           </div>
-          <div class="diff-stack">
-            <div class="diff-box">
-              <div class="diff-head">
-                <span class="diff-muted">普通翻译插件</span>
-                <span class="tag-bad">编码误转 · 样式全丢</span>
-              </div>
-              <div class="diff-line diff-muted">
-                channel code: ch001 — exclusive member benefit enjoy 50% discount! login/register
+
+          <div class="exhibit-stage">
+            <div class="figma-frame" id="ex-diff-frame">
+              <span class="figma-frame-label" id="ex-diff-label">Frame / VolcBox v2.0</span>
+              <div class="figma-sample-line" id="ex-diff-line">
+                Channel Code: <span class="hl-code">CH001</span> · <span class="hl-amber">Member</span> <span class="hl-big">50% OFF</span> · <u>Login/Register</u>
               </div>
             </div>
-            <div class="diff-box">
-              <div class="diff-head">
-                <span>VolcBox v2.0 内嵌引擎</span>
-                <span class="tag-good">编码锁定 · 样式无损</span>
+            <div class="guard-pills" id="ex-diff-pills">
+              <span class="guard-pill">✓ 编码锁定</span>
+              <span class="guard-pill">✓ 富文本</span>
+              <span class="guard-pill">✓ 大小写</span>
+              <span class="guard-pill">✓ 防爆框</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exhibit 2: 1 Shared Pool + 2 Independent Routes Animated Flow -->
+        <div class="exhibit-card col-5">
+          <div class="exhibit-head">
+            <h3 class="exhibit-title">1 密钥池 · 2 独立路由</h3>
+            <div class="ex-seg" id="ex-route-seg" data-ex-seg="route">
+              <div class="ex-seg-thumb"></div>
+              <button class="ex-seg-btn is-active" data-val="free" type="button">免费翻译</button>
+              <button class="ex-seg-btn" data-val="llm" type="button">大模型翻译</button>
+            </div>
+          </div>
+
+          <div class="exhibit-stage">
+            <div class="route-visual">
+              <div class="pool-box">
+                <div class="pool-chips" id="ex-pool-chips">
+                  <span class="pool-chip is-green">DeepSeek</span>
+                  <span class="pool-chip">OpenAI</span>
+                  <span class="pool-chip">Kimi</span>
+                  <span class="pool-chip">智谱</span>
+                  <span class="pool-chip">SiliconFlow</span>
+                  <span class="pool-chip">Custom</span>
+                </div>
               </div>
-              <div class="diff-line">
-                Channel Code: <span class="diff-hl-code">CH001</span> — <span class="diff-hl-amber">Member Benefit:</span> <span class="diff-hl-accent">50% OFF</span> · <u>Login/Register</u>
+
+              <svg class="flow-wires" viewBox="0 0 360 36" preserveAspectRatio="none" aria-hidden="true">
+                <path class="wire-path" d="M 180 0 C 180 18, 86 18, 86 36"/>
+                <path class="wire-path" d="M 180 0 C 180 18, 274 18, 274 36"/>
+                <path id="ex-wire-left" class="wire-pulse" d="M 180 0 C 180 18, 86 18, 86 36"/>
+                <path class="wire-pulse-green" d="M 180 0 C 180 18, 274 18, 274 36"/>
+              </svg>
+
+              <div class="route-nodes">
+                <div class="route-node">
+                  <span class="route-node-label">ROUTE 01 · 翻译</span>
+                  <span class="route-node-val" id="ex-route-tr">⚡ 官方免费极速</span>
+                </div>
+                <div class="route-node">
+                  <span class="route-node-label">ROUTE 02 · 图层 AI</span>
+                  <span class="route-node-val" style="color: var(--green);">● DeepSeek 独立</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Bento 2: 1 Shared Key Pool + 2 Independent Routes -->
-        <div class="bento-card col-5">
-          <div>
-            <div class="bento-kicker">02 · ZERO CHANNEL CONFLICT</div>
-            <h3 class="bento-title">1 个共享密钥池 + 2 条独立路由</h3>
-            <p class="bento-desc">
-              给图层多语言 AI 配好 DeepSeek 或自定义 API 后，日常翻译依然可以留在「官方免费极速」，两条通道彻底解耦、永不互相顶掉或清空 Key。
-            </p>
+        <!-- Exhibit 3: Interactive Layer Sort Visualizer -->
+        <div class="exhibit-card col-6">
+          <div class="exhibit-head">
+            <h3 class="exhibit-title">百图层理序 · 视觉对齐</h3>
+            <button class="btn btn-primary" id="ex-sort-btn" type="button" style="height: 30px; font-size: 0.8rem;">一键正序理清</button>
           </div>
-          <div class="arch-diagram">
-            <div class="arch-pool">
-              <div class="arch-pool-title">
-                <span>共享 AI 密钥池（6 家服务商独立记忆）</span>
-                <span style="color: var(--green);">● 自动云同步</span>
+
+          <div class="exhibit-stage">
+            <div class="layer-demo-grid">
+              <div class="mini-canvas-2x2" aria-label="画布视觉网格">
+                <div class="mini-board">01</div>
+                <div class="mini-board">02</div>
+                <div class="mini-board">03</div>
+                <div class="mini-board">04</div>
               </div>
-              <div class="arch-providers">
-                <span class="arch-chip">DeepSeek</span>
-                <span class="arch-chip">OpenAI</span>
-                <span class="arch-chip">Kimi</span>
-                <span class="arch-chip">智谱 GLM</span>
-                <span class="arch-chip">SiliconFlow</span>
-                <span class="arch-chip">自定义 API</span>
-              </div>
-            </div>
-            <div class="arch-branches">
-              <div class="arch-route">
-                <div class="arch-route-badge">ROUTE 01</div>
-                <div class="arch-route-name">多语言翻译通道</div>
-                <div class="arch-route-sub">默认官方免费极速 · 随时按需切池内模型</div>
-              </div>
-              <div class="arch-route">
-                <div class="arch-route-badge">ROUTE 02</div>
-                <div class="arch-route-name">图层 AI 通道</div>
-                <div class="arch-route-sub">多语言画板识别独立调用 · 零冲突</div>
+              <div class="mini-layer-stack" id="ex-layer-stack">
+                <div class="mini-layer-row is-bad"><span>基础棋盘 04</span><span>✕</span></div>
+                <div class="mini-layer-row is-bad"><span>基础棋盘 03</span><span>✕</span></div>
+                <div class="mini-layer-row is-bad"><span>基础棋盘 02</span><span>✕</span></div>
+                <div class="mini-layer-row is-bad"><span>基础棋盘 01</span><span>✕</span></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Bento 3: Fluid 2D Morphing + Smart Data Fill -->
-        <div class="bento-card col-6">
-          <div>
-            <div class="bento-kicker">03 · FLUID INTERACTION & SMART FILL</div>
-            <h3 class="bento-title">灵动岛式 2D 形变浮窗 + 智能数据填充升级</h3>
-            <p class="bento-desc">
-              跨模块切换或点击「原地翻译 / 画板方案」时，浮窗容器自动平滑伸缩宽高；进度条紧贴浮窗底缘。数据填充默认即「自定义内容」，粘贴表格/逗号全自动分行，文本框随行数在 <code>76~216px</code> 自适应伸缩，词库随时增删。
-            </p>
-          </div>
-          <div class="pillar-list">
-            <div class="pillar-row">
-              <strong>悬停即开 · 操作后自动锁窗</strong>
-              <span>点空白才关</span>
-            </div>
-            <div class="pillar-row">
-              <strong>几十个 Banner 严格按视觉阅读序填充</strong>
-              <span>左上 → 右下 0 乱序</span>
-            </div>
-            <div class="pillar-row">
-              <strong>长按豆腐块拖拽排布常用顺序</strong>
-              <span>Figma 账号自动同步</span>
+        <!-- Exhibit 4: Live 2D Container Morphing Lab -->
+        <div class="exhibit-card col-6">
+          <div class="exhibit-head">
+            <h3 class="exhibit-title">2D 容器形变 · 贴边进度</h3>
+            <div class="ex-seg" id="ex-morph-seg" data-ex-seg="morph">
+              <div class="ex-seg-thumb"></div>
+              <button class="ex-seg-btn is-active" data-val="translate" type="button">翻译</button>
+              <button class="ex-seg-btn" data-val="fill" type="button">填充</button>
+              <button class="ex-seg-btn" data-val="color" type="button">调色</button>
             </div>
           </div>
-        </div>
 
-        <!-- Bento 4: Stress-Tested & Strictly Isolated -->
-        <div class="bento-card col-6">
-          <div>
-            <div class="bento-kicker">04 · VERTICAL-SLICE RELIABILITY</div>
-            <h3 class="bento-title">百图层压测安全 · 全模块垂直切片隔离</h3>
-            <p class="bento-desc">
-              底层彻底重构为独立路由垂直切片架构，修复大批量图层理序卡死崩溃痛点；改一个功能绝不误伤另一个。全产品零原生 <code>&lt;select&gt;</code>，彻底告别深色模式下刺眼的白底系统下拉框。
-            </p>
-          </div>
-          <div class="pillar-list">
-            <div class="pillar-row">
-              <strong>100 图层一键正倒序理清压测</strong>
-              <span>分批调度 · 零崩溃</span>
-            </div>
-            <div class="pillar-row">
-              <strong>翻译 / 填充 / 图层命名独立撤回栈</strong>
-              <span>各自撤回 · 互不串台</span>
-            </div>
-            <div class="pillar-row">
-              <strong>启动期路由冲突自动守卫</strong>
-              <span>25/25 自动化验收通过</span>
+          <div class="exhibit-stage">
+            <div class="morph-lab">
+              <div class="morph-box" id="ex-morph-box" style="width: 248px; height: 112px;">
+                <div class="morph-box-inner">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong id="ex-morph-name" style="font-size: 0.84rem;">多语言翻译</strong>
+                    <span class="morph-dim" id="ex-morph-dim">318 × 192</span>
+                  </div>
+                  <div class="morph-bars" id="ex-morph-bars">
+                    <div class="morph-bar" style="width: 100%;"></div>
+                    <div class="morph-bar" style="width: 72%;"></div>
+                    <div class="morph-bar" style="width: 88%;"></div>
+                  </div>
+                </div>
+                <div class="morph-edge-line"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -323,334 +325,325 @@
     </div>
   </section>
 
-  <!-- Section 3: All 10 Tofu Block Modules -->
+  <!-- Section 3: 10 Visual Micro-Graphic Module Tiles (Click to launch in Simulator!) -->
   <section id="modules" class="section">
     <div class="container">
-      <div class="section-header center">
-        <span class="section-tag">10 Tofu Modules</span>
-        <h2 class="section-title">一屏 10 大豆腐块，零功能丢失</h2>
-        <p class="section-desc">重交互工具悬停展开自适应浮窗，双操作工具悬停原地劈开两半直点，单一动作一点即走——每个工具都匹配最短操作路径。</p>
+      <div class="section-head-center">
+        <span class="section-tag">10 TOFU MODULES · CLICK TO TRY</span>
+        <h2 class="section-title">一屏 10 大工具</h2>
       </div>
 
       <div class="modules-grid">
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+        <!-- 1. Translate -->
+        <button class="mod-tile" type="button" data-launch-mod="translate">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+              多语言翻译
             </span>
-            <span class="module-mode">悬停浮窗</span>
           </div>
-          <h3 class="module-title">多语言翻译</h3>
-          <p class="module-desc">100+ 语种原地替换或一键批量克隆画板；内置编码锁定、富文本保真、大小写规范与防爆框。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-row">
+              <span class="mv-pill">CN</span>
+              <span style="color:var(--site-text-3);">→</span>
+              <span class="mv-pill is-accent">EN</span>
+              <span class="mv-pill">JA</span>
+              <span class="mv-pill">KO</span>
+            </div>
+            <div class="mv-row">
+              <span class="mv-pill is-green">CH001 ✓</span>
+              <span class="mv-pill">100+</span>
+            </div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <!-- 2. Fill -->
+        <button class="mod-tile" type="button" data-launch-mod="fill">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              数据填充
             </span>
-            <span class="module-mode">悬停浮窗</span>
           </div>
-          <h3 class="module-title">智能数据填充</h3>
-          <p class="module-desc">默认自定义内容、粘贴自动分行、词库随时增删；按画布视觉阅读序精准正序/随机/倒序填充。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-lines">
+              <div class="mv-line"><b>01</b><span>zh-CN</span></div>
+              <div class="mv-line"><b>02</b><span>en-US</span></div>
+              <div class="mv-line"><b>03</b><span>ja-JP</span></div>
+            </div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <!-- 3. Layers -->
+        <button class="mod-tile" type="button" data-launch-mod="layers">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              图层理序
             </span>
-            <span class="module-mode">悬停浮窗</span>
           </div>
-          <h3 class="module-title">图层理序与命名</h3>
-          <p class="module-desc">百图层防崩一键正倒序理清；内置 Figma 原生 <code>$&amp;</code> 编号、多行列表改名与多语言 AI 画板识别。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-row">
+              <span class="mv-pill is-green">01</span>
+              <span class="mv-pill is-green">02</span>
+              <span class="mv-pill is-green">03</span>
+              <span class="mv-pill is-accent">$&amp;</span>
+            </div>
+            <div class="mv-row">
+              <span class="mv-pill">↑ 正序</span>
+              <span class="mv-pill">AI 命名</span>
+            </div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <!-- 4. Compress -->
+        <button class="mod-tile" type="button" data-launch-mod="compress">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              压缩导出
             </span>
-            <span class="module-mode">悬停浮窗</span>
           </div>
-          <h3 class="module-title">TinyPNG 压缩导出</h3>
-          <p class="module-desc">多 API Key 账号池自动轮询突破 500 次限额；无 Key 时本地离线引擎兜底，体积立减 70%+。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-row" style="justify-content: space-between;">
+              <span class="mv-pill">2.4MB</span>
+              <span class="mv-pill is-green">-73%</span>
+            </div>
+            <div class="mv-bar-track"><div class="mv-bar-fill"></div></div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        <!-- 5. Slice -->
+        <button class="mod-tile" type="button" data-launch-mod="slice">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              智能切图
             </span>
-            <span class="module-mode">双操作直点</span>
           </div>
-          <h3 class="module-title">智能切图</h3>
-          <p class="module-desc">三维识别最外层图标容器（单条 SVG）与位图（1x PNG），自动过滤系统状态栏，支持一键清除。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-split">
+              <span class="mv-split-btn">标注</span>
+              <span class="mv-split-btn">清除</span>
+            </div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+        <!-- 6. Collage -->
+        <button class="mod-tile" type="button" data-launch-mod="collage">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+              画布拼图
             </span>
-            <span class="module-mode">悬停浮窗</span>
           </div>
-          <h3 class="module-title">画布拼图</h3>
-          <p class="module-desc">选中多张画板按自定义列数一键拼成高清长图（可选带标题），直写剪贴板 <code>⌘+V</code> 发群汇报。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-row">
+              <div class="mv-collage-grid">
+                <div class="mv-collage-cell"></div>
+                <div class="mv-collage-cell"></div>
+                <div class="mv-collage-cell"></div>
+                <div class="mv-collage-cell"></div>
+                <div class="mv-collage-cell"></div>
+                <div class="mv-collage-cell"></div>
+              </div>
+              <span class="mv-pill is-accent">⌘+V</span>
+            </div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        <!-- 7. Color -->
+        <button class="mod-tile" type="button" data-launch-mod="color">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>
+              全局调色
             </span>
-            <span class="module-mode">悬停浮窗</span>
           </div>
-          <h3 class="module-title">全局调色</h3>
-          <p class="module-desc">免解组对画板滑动调节色相/饱和度/明度 (HSL)，支持保护黑白灰与限定仅作用于填充或描边。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-swatches">
+              <span class="mv-swatch" style="background:#FF5D38;"></span>
+              <span class="mv-swatch" style="background:#F5B041;"></span>
+              <span class="mv-swatch" style="background:#30C48D;"></span>
+            </div>
+            <div class="mv-hue-bar"></div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <!-- 8. Import -->
+        <button class="mod-tile" type="button" data-launch-mod="import">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              批量导入
             </span>
-            <span class="module-mode">悬停浮窗</span>
           </div>
-          <h3 class="module-title">本地批量导入</h3>
-          <p class="module-desc">100% 保留原始文件名作为图层名，支持 SVG 原生矢量导入、WebP 兼容与自定义行列间距铺板。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-row">
+              <span class="mv-pill is-accent">.SVG</span>
+              <span class="mv-pill">.PNG</span>
+              <span class="mv-pill">.WEBP</span>
+            </div>
+            <div class="mv-row">
+              <span class="mv-pill is-green">保留原名</span>
+            </div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h10"/><path d="M11 12h10"/><path d="M11 18h10"/><path d="m3 8 3-3 3 3"/><path d="M6 5v14"/><path d="m3 16 3 3 3-3"/></svg>
+        <!-- 9. Line Height -->
+        <button class="mod-tile" type="button" data-launch-mod="lineheight">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 6h10"/><path d="M11 12h10"/><path d="M11 18h10"/><path d="m3 8 3-3 3 3"/><path d="M6 5v14"/><path d="m3 16 3 3 3-3"/></svg>
+              文本行高
             </span>
-            <span class="module-mode">双操作直点</span>
           </div>
-          <h3 class="module-title">文本行高规范</h3>
-          <p class="module-desc">悬停直点「转 Auto」或「转像素」，唯一字集去重并发加载，杜绝多语言文本上下截断溢出。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-typo">
+              <span>Aa</span>
+              <span class="mv-pill is-accent">Auto ⇄ px</span>
+            </div>
+          </div>
+        </button>
 
-        <div class="module-card">
-          <div class="module-top">
-            <span class="module-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+        <!-- 10. Crop -->
+        <button class="mod-tile" type="button" data-launch-mod="crop">
+          <div class="mod-tile-head">
+            <span class="mod-tile-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+              PNG 裁切
             </span>
-            <span class="module-mode">单击即走</span>
           </div>
-          <h3 class="module-title">PNG 透明裁切</h3>
-          <p class="module-desc">自适应抗噪边缘扫描，一键剔除 3D 渲染或 AI 素材自带的微光透明留白，对齐排版不偏位。</p>
-        </div>
+          <div class="mod-visual">
+            <div class="mv-crop-stage">
+              <div class="mv-crop-orb"></div>
+            </div>
+          </div>
+        </button>
       </div>
     </div>
   </section>
 
-  <!-- Section 4: Changelog (v2.0.0 Spotlight + Concise v1 History) -->
+  <!-- Section 4: Visual v1.x -> v2.0.0 Upgrade Matrix -->
   <section id="changelog" class="section">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag">Release Notes</span>
-        <h2 class="section-title">📢 最近更新 · v2.0.0 版本动态</h2>
-        <p class="section-desc">围绕「零二级页割裂、极简灰度视觉、功能全量保留、百图层稳健运行」完成的里程碑式重构。</p>
-      </div>
-
-      <div class="changelog-v2-grid">
-        <div class="changelog-card">
-          <span class="changelog-badge">NEW · 交互重构</span>
-          <h3 class="changelog-title">单屏极简豆腐块 + 2D 容器形变浮窗</h3>
-          <p class="changelog-desc">告别旧版 6 Tab 堆叠与频进频出二级页。悬停豆腐块自动展开适配宽高的浮窗，跨模块与切 Tab 丝滑形变；操作后自动锁窗、点空白关闭；支持长按拖拽排布常用顺序并云同步。</p>
-        </div>
-
-        <div class="changelog-card">
-          <span class="changelog-badge">OPT · 翻译精简</span>
-          <h3 class="changelog-title">4 重保护永久内嵌 + 浮窗底边贴合进度条</h3>
-          <p class="changelog-desc">编码大小写锁定（<code>CH001</code>）、富文本保真、标点智能大小写与算法防爆框全面内嵌常驻，告别勾选负担；耗时任务进度条直接贴合当前浮窗底缘展示并支持随时取消。</p>
-        </div>
-
-        <div class="changelog-card">
-          <span class="changelog-badge">NEW · 智能填充</span>
-          <h3 class="changelog-title">默认自定义内容 + 词库可删 + 自动智能分行</h3>
-          <p class="changelog-desc">默认直接进入自定义输入，粘贴表格/逗号/顿号全自动分行（移除多余手动按钮）；文本框按行数在 <code>76~216px</code> 自适应伸缩；词库支持新建与悬停删除，严格按视觉阅读序填充。</p>
-        </div>
-
-        <div class="changelog-card">
-          <span class="changelog-badge is-green">ARCH · 双路由解耦</span>
-          <h3 class="changelog-title">1 个共享 AI 密钥池 + 2 条独立路由</h3>
-          <p class="changelog-desc">6 家大模型（含 SiliconFlow 与自定义 API）统一入池保存。日常翻译通道与图层多语言 AI 通道彼此独立、互不抢占，配 <code>?</code> 悬停说明，再也不用担心配了 AI 顶掉免费翻译。</p>
-        </div>
-
-        <div class="changelog-card">
-          <span class="changelog-badge is-green">FIX · 压测安全</span>
-          <h3 class="changelog-title">百图层理序防崩 + 全模块独立撤回栈</h3>
-          <p class="changelog-desc">解决几十上百个图层一键理清面板卡死崩溃痛点；翻译、填充、图层命名各拥独立撤回栈互不串台；全产品替换定制深浅色下拉组件，彻底消灭原生白底下拉框。</p>
-        </div>
-
-        <div class="changelog-card">
-          <span class="changelog-badge is-neutral">SYNC · 跨端体验</span>
-          <h3 class="changelog-title">Figma 账号自动云同步 + 口令备份</h3>
-          <p class="changelog-desc">自动识别当前 Figma 登录账号静默同步 API Key 池、词库预设、豆腐块顺序与显隐偏好；换账号或发给同事复刻工作台时，可按需一键导出/导入配置口令。</p>
+      <div class="section-head-row">
+        <div>
+          <span class="section-tag">CHANGELOG · v2.0.0</span>
+          <h2 class="section-title">v1.x ➔ v2.0.0 进化对照</h2>
         </div>
       </div>
 
-      <!-- Concise Collapsible v1.x History -->
-      <details class="history-drawer">
-        <summary class="history-summary">
-          <span>查看 v1.x 历史核心里程碑（已全部继承并升级至 v2.0）</span>
-          <svg class="history-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
-        <div class="history-list">
-          <div class="history-item">
-            <span class="history-ver">v1.1.7</span>
-            <span>业务编号与品牌词跨语种大小写原样保护（如 <code>CH001</code> / <code>TRC20</code>）、冒号与斜杠分界首字母精准大写、表单末尾标点无损保留。</span>
-          </div>
-          <div class="history-item">
-            <span class="history-ver">v1.1.6</span>
-            <span>新增图层面板一键正倒序理清（区分普通容器 Z 轴与 Auto Layout），内置 Figma 原生 <code>Match / $&amp; / Number ↑↓</code> 实时预览重命名。</span>
-          </div>
-          <div class="history-item">
-            <span class="history-ver">v1.1.5</span>
-            <span>智能切图三维容器识别重构（单条纯净 SVG / 1x PNG + iOS 状态栏过滤 + 清除标记）；补齐 SVG 原生矢量批量导入。</span>
-          </div>
-          <div class="history-item">
-            <span class="history-ver">v1.1.3</span>
-            <span>新增多语言画板 AI 格式自动推导、数字前后空格跨语种保护、画板翻译一键撤回与生成后自动全景居中聚焦。</span>
-          </div>
-          <div class="history-item">
-            <span class="history-ver">v1.1.0</span>
-            <span>引入英文源稿逆向归一化与 48 语种极简按钮防爆框词库、自适应抗噪 PNG 透明边裁切、本地图片保留原名批量导入。</span>
-          </div>
-          <div class="history-item">
-            <span class="history-ver">v1.0.x</span>
-            <span>奠定 100+ 语种富文本 1:1 保真翻译、混合字体防报错、TinyPNG 多 Key 轮询账号池与免解组画板 HSL 全局调色核心引擎。</span>
-          </div>
+      <div class="upgrade-grid">
+        <div class="upgrade-card">
+          <div class="upgrade-before"><span class="upgrade-badge">v1</span> 6 Tab 反复进出二级页</div>
+          <div class="upgrade-arrow">↓</div>
+          <div class="upgrade-after"><span class="upgrade-badge">v2</span> 单屏 10 豆腐块 + 2D 形变浮窗</div>
         </div>
-      </details>
+
+        <div class="upgrade-card">
+          <div class="upgrade-before"><span class="upgrade-badge">v1</span> 4 项翻译开关反复勾选</div>
+          <div class="upgrade-arrow">↓</div>
+          <div class="upgrade-after"><span class="upgrade-badge">v2</span> 4 重保护内嵌 + 贴边进度条</div>
+        </div>
+
+        <div class="upgrade-card">
+          <div class="upgrade-before"><span class="upgrade-badge">v1</span> 填充乱序 · 手动分行 · 词库难删</div>
+          <div class="upgrade-arrow">↓</div>
+          <div class="upgrade-after"><span class="upgrade-badge">v2</span> 视觉序 · 自动分行 · 词库增删</div>
+        </div>
+
+        <div class="upgrade-card">
+          <div class="upgrade-before"><span class="upgrade-badge">v1</span> 配 AI 模型顶掉免费翻译</div>
+          <div class="upgrade-arrow">↓</div>
+          <div class="upgrade-after"><span class="upgrade-badge">v2</span> 1 共享密钥池 + 2 独立路由</div>
+        </div>
+
+        <div class="upgrade-card">
+          <div class="upgrade-before"><span class="upgrade-badge">v1</span> 百图层理序卡死崩溃</div>
+          <div class="upgrade-arrow">↓</div>
+          <div class="upgrade-after"><span class="upgrade-badge">v2</span> 分批理序 0 崩 + 独立撤回栈</div>
+        </div>
+
+        <div class="upgrade-card">
+          <div class="upgrade-before"><span class="upgrade-badge">v1</span> 深色模式白底原生下拉框</div>
+          <div class="upgrade-arrow">↓</div>
+          <div class="upgrade-after"><span class="upgrade-badge">v2</span> 零原生下拉 + 拖拽排序云同步</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Section 5: 3-Step Installation -->
+  <!-- Section 5: Pure Visual 3-Step Install Flow -->
   <section id="install" class="section">
     <div class="container">
-      <div class="section-header center">
-        <span class="section-tag">Quick Start</span>
-        <h2 class="section-title">3 步本地导入，10 秒开始提效</h2>
-        <p class="section-desc">纯本地插件包加载，零审核等待，支持 macOS / Windows Figma 客户端与 Web 端。</p>
+      <div class="section-head-center">
+        <span class="section-tag">3-STEP SETUP</span>
+        <h2 class="section-title">10 秒本地导入</h2>
       </div>
 
       <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-num">01</div>
-          <h3 class="step-title">下载并解压安装包</h3>
-          <p class="step-text">点击顶部「下载插件」获取 <code>VolcBox_v2.0.0.zip</code>，解压到本地常驻目录（请勿删除解压后的文件夹）。</p>
-        </div>
-
-        <div class="step-card">
-          <div class="step-num">02</div>
-          <h3 class="step-title">在 Figma 中导入 Manifest</h3>
-          <p class="step-text">打开 Figma 菜单 <code>Plugins</code> ➔ <code>Development</code> ➔ <code>Import plugin from manifest...</code>，选中目录里的 <code>manifest.json</code>。</p>
-        </div>
-
-        <div class="step-card">
-          <div class="step-num">03</div>
-          <h3 class="step-title">悬停豆腐块即刻开工</h3>
-          <p class="step-text">在任意画布运行 VolcBox，将鼠标移至对应豆腐块即可展开浮窗；常用工具支持长按拖拽调整顺手位置。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 6: FAQ -->
-  <section id="faq" class="section">
-    <div class="container">
-      <div class="section-header center">
-        <span class="section-tag">FAQ</span>
-        <h2 class="section-title">常见问题解答</h2>
-      </div>
-
-      <div class="faq-list">
-        <div class="faq-item active">
-          <button class="faq-question" type="button" onclick="toggleFaq(this)">
-            <span>VolcBox 是否收费？给图层 AI 配了三方模型会影响免费翻译吗？</span>
-            <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            完全开源免费，无任何中间收费。v2.0 采用「1 个共享 AI 密钥池 + 2 条独立路由」设计：你可以在密钥池里保存 DeepSeek、OpenAI、Kimi、智谱、SiliconFlow 或自定义接口供图层 AI 独立调用，而「翻译通道」依然可以保持默认的官方免费极速，两条线路互不干扰。
+        <div class="step-visual-card">
+          <div class="step-head">
+            <span class="step-num">01</span>
+            <h3 class="step-title">下载并解压</h3>
+          </div>
+          <div class="step-canvas">
+            <a href="VolcBox_v2.0.0.zip" download="VolcBox_v2.0.0.zip" class="btn btn-primary" style="height: 36px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>VolcBox_v2.0.0.zip</span>
+            </a>
           </div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-question" type="button" onclick="toggleFaq(this)">
-            <span>浮窗操作完怎么让它不自动关闭？豆腐块顺序能按自己习惯排吗？</span>
-            <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            只是鼠标滑过浏览时，移开即自然收起；一旦你在浮窗内点击了任意操作或输入内容，标题栏会亮起橙色锁点并自动锁定浮窗，直到你点击浮窗外空白处或按 <code>ESC</code> 才关闭。长按任意豆腐块即可拖拽调整排序，还可在设置里隐藏不常用的模块。
+        <div class="step-visual-card">
+          <div class="step-head">
+            <span class="step-num">02</span>
+            <h3 class="step-title">导入 Manifest</h3>
+          </div>
+          <div class="step-canvas">
+            <span class="menu-crumb">Plugins</span>
+            <span style="color:var(--site-text-3);">▸</span>
+            <span class="menu-crumb">Development</span>
+            <span style="color:var(--site-text-3);">▸</span>
+            <span class="menu-crumb is-accent">manifest.json</span>
           </div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-question" type="button" onclick="toggleFaq(this)">
-            <span>换了新电脑后，API Key、词库和豆腐块排序如何还原？</span>
-            <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            登录同一个 Figma 账号时，v2.0 会自动开启云同步，密钥池、TinyPNG 账号池、自定义词库与模块顺序会自动拉取还原；如需跨不同 Figma 账号迁移或共享给团队同事，点击设置中的「导出 / 导入配置口令」即可一键复制复刻。
+        <div class="step-visual-card">
+          <div class="step-head">
+            <span class="step-num">03</span>
+            <h3 class="step-title">悬停即用</h3>
           </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-question" type="button" onclick="toggleFaq(this)">
-            <span>没有 TinyPNG API Key 能用压缩导出吗？</span>
-            <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="faq-answer">
-            可以。不填 Key 时会自动启用本地离线压缩引擎完成导出；也可以前往 tinypng.com/developers 免费申请多个 API Key（每个每月 500 张额度）填入账号池，VolcBox 会自动轮询调度，轻松突破单账号上限。
+          <div class="step-canvas">
+            <span class="menu-crumb">Hover 豆腐块</span>
+            <span style="color:var(--site-text-3);">→</span>
+            <span class="menu-crumb is-accent">2D 浮窗</span>
+            <span style="color:var(--site-text-3);">→</span>
+            <span class="menu-crumb">⌘+Z</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
+  <!-- Minimalist Footer -->
   <footer class="footer">
-    <div class="container">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <a href="#" class="logo-link">
-            <span class="logo-mark" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            </span>
-            <span>VolcBox</span>
-          </a>
-          <p>面向设计师、产品研发与出海团队打造的极简 Figma 全能提效工具箱。开源免费，零跳转心流。</p>
-        </div>
+    <div class="container footer-row">
+      <a href="#" class="logo-link">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <span>VolcBox</span>
+      </a>
 
-        <div class="footer-links">
-          <div class="footer-col">
-            <h4>快速浏览</h4>
-            <ul>
-              <li><a href="#highlights">v2.0 核心革新</a></li>
-              <li><a href="#modules">10 大豆腐块工具</a></li>
-              <li><a href="#changelog">版本动态</a></li>
-              <li><a href="#install">安装指南</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h4>下载与开源</h4>
-            <ul>
-              <li><a href="VolcBox_v2.0.0.zip" download="VolcBox_v2.0.0.zip">下载安装包 (.zip)</a></li>
-              <li><a href="https://github.com/haifengcy/Figma-VolcBox" target="_blank" rel="noopener">GitHub 仓库</a></li>
-              <li><a href="https://github.com/haifengcy/Figma-VolcBox/issues" target="_blank" rel="noopener">提交反馈 / Issue</a></li>
-            </ul>
-          </div>
-        </div>
+      <div class="footer-nav">
+        <a href="VolcBox_v2.0.0.zip" download="VolcBox_v2.0.0.zip">下载安装包 (.zip)</a>
+        <a href="https://github.com/haifengcy/Figma-VolcBox" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/haifengcy/Figma-VolcBox/issues" target="_blank" rel="noopener">Issues</a>
       </div>
 
-      <div class="footer-bottom">
-        <div>© 2026 VolcBox · Released under the MIT License.</div>
-        <div>Minimalist Monochrome Craft · Built for Designers</div>
-      </div>
+      <div class="footer-copy">MIT · © 2026 VolcBox</div>
     </div>
   </footer>
 
