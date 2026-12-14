@@ -68,28 +68,13 @@ console.log(`========================================\n`);
 const readmePath = path.join(rootDir, 'README.md');
 let readme = fs.readFileSync(readmePath, 'utf-8');
 
-readme = readme.replace(/badge\/version-v[0-9.]+-blue\.svg\?style=flat-square/g,
-  `badge/version-${versionTag}-blue.svg?style=flat-square`);
-readme = readme.replace(/\(https:\/\/github\.com\/[^/]+\/Figma-VolcBox\/releases\)/g,
-  `(${config.githubReleases})`);
-
-readme = readme.replace(/badge\/website-[^/]+-orange\.svg\?style=flat-square\)\(https:\/\/[^)]+\)/g,
-  `badge/website-${config.domainBadgeName}-orange.svg?style=flat-square)(${config.domain})`);
-
-readme = readme.replace(/\[🌐 访问官方主页\]\([^)]+\) · \[📦 下载插件安装包 \(\.zip\)\]\([^)]+\) · \[🐛 提交反馈 \/ Issue\]\([^)]+\)/g,
-  `[🌐 访问官方主页](${config.domain}) · [📦 下载插件安装包 (.zip)](${config.domain}/${zipFileName}) · [🐛 提交反馈 / Issue](${config.githubIssues})`);
-
-readme = readme.replace(/直接下载最新 \[VolcBox_v[0-9.]+\.zip\]\([^)]+\)/g,
-  `直接下载最新 [${zipFileName}](${config.domain}/${zipFileName})`);
-readme = readme.replace(/git clone https:\/\/github\.com\/[^/]+\/Figma-VolcBox\.git/g,
-  `git clone ${config.githubUrl}.git`);
-
-readme = readme.replace(/- 🔗 \*\*官方主页\*\*：\[https:\/\/[^\]]+\]\([^)]+\)/g,
-  `- 🔗 **官方主页**：[${config.domain}](${config.domain})`);
-readme = readme.replace(/- 📦 \*\*Releases 发版\*\*：\[GitHub Releases\]\([^)]+\)/g,
-  `- 📦 **Releases 发版**：[GitHub Releases](${config.githubReleases})`);
-readme = readme.replace(/- 💬 \*\*问题反馈\*\*：\[GitHub Issues\]\([^)]+\)/g,
-  `- 💬 **问题反馈**：[GitHub Issues](${config.githubIssues})`);
+readme = readme.replace(/badge\/version-v[0-9.]+-/g, `badge/version-${versionTag}-`);
+readme = readme.replace(/badge\/(?:website|demo)-.+?-(111215\?|orange\.svg\?)/g, `badge/demo-${config.domainBadgeName}-$1`);
+readme = readme.replace(/https:\/\/github\.com\/[^/]+\/Figma-VolcBox/g, config.githubUrl);
+readme = readme.replace(/https:\/\/(?:volcbox|figma-volcbox)\.pages\.dev/g, config.domain);
+readme = readme.replace(/\[(?:volcbox|figma-volcbox)\.pages\.dev\]/g, `[${config.domain.replace(/^https:\/\//, '')}]`);
+readme = readme.replace(/VolcBox_v[0-9.]+\.zip/g, zipFileName);
+readme = readme.replace(/下载 v[0-9.]+\s*\(\.zip\)/g, `下载 ${versionTag} (.zip)`);
 
 fs.writeFileSync(readmePath, readme, 'utf-8');
 console.log(`✅ Updated root README.md for ${config.key}`);
